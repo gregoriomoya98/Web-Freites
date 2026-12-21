@@ -1,6 +1,6 @@
-# Cabeceras de seguridad para Netlify (archivo en la raíz del sitio publicado).
+# Cabeceras HTTP de seguridad y caché para Cloudflare Pages.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://bkpdpycmiwvfoqahbjmo.supabase.co; connect-src 'self' https://bkpdpycmiwvfoqahbjmo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://challenges.cloudflare.com; frame-src https://www.instagram.com; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://bkpdpycmiwvfoqahbjmo.supabase.co; connect-src 'self' https://bkpdpycmiwvfoqahbjmo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://challenges.cloudflare.com https://www.instagram.com; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
