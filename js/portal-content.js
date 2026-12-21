@@ -8,7 +8,8 @@
   var CATS_NOTICIAS = { 1: 'Gestión municipal', 2: 'Desarrollo social', 3: 'Servicios públicos', 4: 'Cultura y deporte', 5: 'Producción', 6: 'Institucional' };
 
   /* Inicio: 3 noticias. Noticias: 5 por fila, 3 filas (15) por página */
-  var NOTICIAS_INICIO = 3;
+  var NOTICIAS_INICIO = 10;
+  var VISIBLES_INICIO = 4;
   var COLUMNAS = 5;
   var FILAS = 3;
   var POR_PAGINA = COLUMNAS * FILAS;
@@ -21,6 +22,26 @@
   var CATS_TRAMITES = { 1: 'Tributos municipales', 2: 'Catastro', 3: 'Registro', 4: 'Social', 5: 'Otros' };
 
   var SELECT_NOTICIA = 'select=id,titulo,resumen,contenido,categoria_id,imagen_path,fecha_publicacion';
+
+  /* Caché en sesión: evita volver a consultar Supabase al navegar entre páginas */
+  var TTL_LISTADO = 5 * 60 * 1000;
+  var TTL_TRAMITES = 10 * 60 * 1000;
+
+  function cacheGet(clave, ttl, consulta) {
+    try {
+      var raw = window.sessionStorage.getItem(clave);
+      if (raw) {
+        var guardado = JSON.parse(raw);
+        if (Date.now() - guardado.t < ttl) return Promise.resolve(guardado.v);
+      }
+    } catch (e) { /* almacenamiento no disponible: se consulta de nuevo */ }
+    return consulta().then(function (valor) {
+      try {
+        window.sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), v: valor }));
+      } catch (e) { /* cuota llena o bloqueado: se sigue sin caché */ }
+      return valor;
+    });
+  }
 
   function headers(extra) {
     var h = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
@@ -63,7 +84,7 @@
      se rellena con la misma foto difuminada */
   function fotoNoticia(path, clase) {
     var marco = document.createElement('div');
-    marco.className = 'noticia-foto ' + (clase || '');
+    marco.className = 'noticia-foto is-cargando ' + (clase || '');
 
     var principal = document.createElement('img');
     principal.className = 'noticia-foto__img';
@@ -71,12 +92,22 @@
     principal.alt = '';
     principal.loading = 'lazy';
 
+    principal.addEventListener('error', function () {
+      marco.classList.remove('is-cargando');
+    });
+
     /* El marco toma la proporción de la foto (con límites) para que el corte sea mínimo */
     principal.addEventListener('load', function () {
+      marco.classList.remove('is-cargando');
+      marco.classList.add('is-cargado');
       var r = principal.naturalWidth / principal.naturalHeight;
-      if (r && isFinite(r)) {
-        marco.style.aspectRatio = Math.min(Math.max(r, 0.9), 1.6) + ' / 1';
+      if (!r || !isFinite(r)) return;
+      if (r < 1) {
+        /* Vertical: la tarjeta pasa a imagen a la izquierda y texto a la derecha */
+        if (marco.parentElement) marco.parentElement.classList.add('noticia-card--vertical');
+        return;
       }
+      marco.style.aspectRatio = Math.min(Math.max(r, 0.9), 1.6) + ' / 1';
     });
 
     marco.appendChild(principal);
@@ -89,6 +120,7 @@
     s.id = 'portalCmsStyles';
     s.textContent =
       '.cms-empty{padding:24px;text-align:center;color:#64748b}' +
+      '.cms-grid > .cms-empty, #noticiasPortalGrid > .cms-empty{grid-column:1 / -1 !important;width:100%;text-align:center}' +
 
       /* Tarjeta de noticia (listado de Noticias) */
       '.cms-grid--cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}' +
@@ -97,6 +129,10 @@
       '.noticia-card:focus-visible{outline:3px solid #f5c400;outline-offset:3px}' +
       '.noticia-foto{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;background:#dfe7f3}' +
       '.noticia-foto__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
+      '.noticia-card--vertical{flex-direction:row}' +
+      '.noticia-card--vertical .noticia-foto{width:42%;flex-shrink:0;aspect-ratio:auto;min-height:100%}' +
+      '.noticia-card--vertical .noticia-card__body{padding:12px 14px;justify-content:center}' +
+      '@media(min-width:901px){.cms-grid--cinco .noticia-card--vertical{grid-column:span 2}}' +
       '.noticia-card__body{display:flex;flex-direction:column;gap:4px;padding:11px 12px;flex:1}' +
       '.noticia-card__meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.7rem;color:#64748b}' +
       '.noticia-card__tag{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e8f5e9;color:#166534;font-weight:700;font-size:.68rem}' +
@@ -113,7 +149,25 @@
       '.paginacion button.is-activa{background:#123477;border-color:#123477;color:#fff}' +
 
       /* Inicio: tres noticias que se expanden por turnos */
-      '.noticias-carrusel{position:relative;height:clamp(340px,40vw,420px);margin-bottom:.5rem}' +
+      '.noticias-tira{display:flex;align-items:center;gap:12px}' +
+      '.noticias-tira__ventana{overflow:hidden;flex:1;min-width:0;padding:6px 2px}' +
+      '.noticias-tira__pista{display:flex;gap:16px;transition:transform .6s cubic-bezier(.22,.61,.36,1);will-change:transform}' +
+      '.noticias-tira__item{min-width:0;height:auto;flex:0 0 calc((100% - (var(--v, 5) - 1) * 16px) / var(--v, 5))}' +
+      '.noticias-tira__item .noticia-foto{aspect-ratio:16 / 10 !important}' +
+      '.noticias-tira__item .noticia-foto__img{object-fit:cover !important}' +
+      '.noticia-foto.is-cargando{background:linear-gradient(90deg,#e8edf5 25%,#f6f8fc 50%,#e8edf5 75%);background-size:200% 100%;animation:noticiaEsqueleto 1.4s ease-in-out infinite}' +
+      '.noticia-foto__img{opacity:0;transition:opacity .4s ease}' +
+      '.noticia-foto.is-cargado .noticia-foto__img{opacity:1}' +
+      '.noticia-foto.is-cargando .noticia-foto__img{opacity:0}' +
+      '@keyframes noticiaEsqueleto{from{background-position:200% 0}to{background-position:-200% 0}}' +
+      '@media(prefers-reduced-motion:reduce){.noticia-foto.is-cargando{animation:none}}' +
+      '.noticias-tira__item.noticia-card--vertical{flex-direction:column}' +
+      '.noticias-tira__item.noticia-card--vertical .noticia-foto{width:100%;min-height:0}' +
+      '.noticias-tira__btn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid #d6dfec;background:#ffffff;color:#123477;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(15,35,65,.1);transition:background-color .2s ease,opacity .2s ease}' +
+      '.noticias-tira__btn svg{width:22px;height:22px}' +
+      '.noticias-tira__btn:hover:not(:disabled){background:#edf2f8}' +
+      '.noticias-tira__btn:disabled{opacity:.35;cursor:default}' +
+      '.noticias-tira__btn:focus-visible{outline:3px solid #f5c400;outline-offset:2px}' +
       '.noticias-carrusel__item{position:absolute;margin:0;overflow:hidden;border-radius:16px;background:#123477;color:#fff;box-shadow:0 8px 22px rgba(15,35,65,.14);text-decoration:none;transition:left .75s cubic-bezier(.22,.61,.36,1),top .75s cubic-bezier(.22,.61,.36,1),width .75s cubic-bezier(.22,.61,.36,1),height .75s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease}' +
       '.noticias-carrusel__item:hover{transform:none;box-shadow:0 12px 28px rgba(15,35,65,.22)}' +
       '.noticias-carrusel__item:focus-visible{outline:3px solid #f5c400;outline-offset:3px}' +
@@ -141,10 +195,13 @@
       '.noticia-detalle__meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:#64748b;margin-bottom:.8rem}' +
       '.noticia-detalle__titulo{font-size:clamp(1.6rem,3.2vw,2.2rem);line-height:1.2;color:#123477;margin:0 0 .8rem}' +
       '.noticia-detalle__resumen{font-size:1.08rem;line-height:1.65;color:#334155;margin:0 0 1.4rem;font-weight:500}' +
-      '.noticia-detalle__img{display:block;margin:0 auto 1.6rem;max-width:min(100%,560px);max-height:min(340px,42vh);width:auto;height:auto;border-radius:16px}' +
       '.noticia-detalle__texto p{line-height:1.75;color:#334155;margin:0 0 1rem}' +
       '.noticia-detalle__volver{display:inline-flex;align-items:center;gap:.4rem;margin-top:2rem;color:#123477;font-weight:700;text-decoration:none}' +
-      '.noticia-detalle__volver:hover{text-decoration:underline}';
+      '.noticia-detalle__volver:hover{text-decoration:underline}' +
+      '.form-privacidad{margin:1rem 0 0;font-size:.85rem;color:#64748b;line-height:1.5}' +
+      '.noticia-detalle__cuerpo.is-vertical{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:1.6rem;align-items:start}' +
+      '.noticia-detalle__cuerpo.is-vertical .noticia-detalle__img{margin:0 !important}' +
+      '@media(max-width:700px){.noticia-detalle__cuerpo.is-vertical{grid-template-columns:1fr}}';
     document.head.appendChild(s);
   }
 
@@ -226,97 +283,64 @@
     return a;
   }
 
-  /*
-    Inicio: las tres noticias ocupan posiciones calculadas con porcentajes.
-    - Posición de reposo: una fila de tres tarjetas iguales.
-    - Posición expandida de la activa: columna izquierda grande y las otras dos apiladas a la derecha.
-    Cada tarjeta regresa a su lugar de reposo antes de que la siguiente se expanda.
-  */
-  function montarCarrusel(host, noticias) {
-    host.className = 'noticias-carrusel';
+  /* Inicio: franja horizontal de hasta 10 noticias; se ven 5 y los botones desplazan la franja */
+  function montarTira(host, noticias) {
+    host.className = 'noticias-tira';
     host.textContent = '';
 
-    var items = noticias.map(function (n) {
-      var el = tarjetaCarrusel(n);
-      host.appendChild(el);
-      return el;
+    var btnAnterior = document.createElement('button');
+    btnAnterior.type = 'button';
+    btnAnterior.className = 'noticias-tira__btn';
+    btnAnterior.setAttribute('aria-label', 'Ver noticias anteriores');
+    btnAnterior.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+
+    var ventana = document.createElement('div');
+    ventana.className = 'noticias-tira__ventana';
+
+    var pista = document.createElement('div');
+    pista.className = 'noticias-tira__pista';
+    noticias.forEach(function (n) {
+      var tarjeta = tarjetaNoticia(n);
+      tarjeta.classList.add('noticias-tira__item');
+      pista.appendChild(tarjeta);
     });
+    ventana.appendChild(pista);
 
-    var total = items.length;
-    var paso = 0;
-    var timer = null;
-    var pausado = false;
+    var btnSiguiente = document.createElement('button');
+    btnSiguiente.type = 'button';
+    btnSiguiente.className = 'noticias-tira__btn';
+    btnSiguiente.setAttribute('aria-label', 'Ver más noticias');
+    btnSiguiente.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
 
-    function posicionarReposo() {
-      items.forEach(function (el, i) {
-        el.classList.remove('is-grande');
-        el.style.left = 'calc((100% - 28px) / 3 * ' + i + ' + 14px * ' + i + ')';
-        el.style.top = '0px';
-        el.style.width = 'calc((100% - 28px) / 3)';
-        el.style.height = '100%';
-      });
+    host.append(btnAnterior, ventana, btnSiguiente);
+
+    var inicio = 0;
+    var total = noticias.length;
+
+    function visiblesActuales() {
+      var w = window.innerWidth;
+      if (w < 480) return 1;
+      if (w < 768) return 2;
+      if (w < 1100) return 3;
+      return VISIBLES_INICIO;
     }
 
-    function posicionarExpandida(activa) {
-      items.forEach(function (el, i) {
-        if (i === activa) {
-          el.classList.add('is-grande');
-          el.style.left = '0px';
-          el.style.top = '0px';
-          el.style.width = 'calc(60% - 7px)';
-          el.style.height = '100%';
-          return;
-        }
-        /* Orden de apilado: primero la siguiente a la activa, luego la otra */
-        var orden = (i - activa - 1 + total) % total;
-        el.classList.remove('is-grande');
-        el.style.left = 'calc(60% + 7px)';
-        el.style.top = orden === 0 ? '0px' : 'calc(50% + 7px)';
-        el.style.width = 'calc(40% - 7px)';
-        el.style.height = 'calc(50% - 7px)';
-      });
+    function dibujar() {
+      var visibles = visiblesActuales();
+      host.style.setProperty('--v', String(visibles));
+      var maximo = Math.max(0, total - visibles);
+      if (inicio > maximo) inicio = maximo;
+      var primera = pista.children[0];
+      var paso = primera ? primera.offsetWidth + 16 : 0;
+      pista.style.transform = 'translateX(-' + (inicio * paso) + 'px)';
+      btnAnterior.disabled = inicio === 0;
+      btnSiguiente.disabled = inicio >= maximo;
     }
 
-    function ciclo() {
-      if (pausado) return;
-      var activa = paso % total;
-      posicionarExpandida(activa);
-      timer = setTimeout(function () {
-        if (pausado) return;
-        posicionarReposo();
-        timer = setTimeout(function () {
-          paso++;
-          ciclo();
-        }, TIEMPO_RECOGIDA);
-      }, TIEMPO_EXPANDIDA);
-    }
-
-    function detener() {
-      pausado = true;
-      clearTimeout(timer);
-    }
-
-    function reanudar() {
-      if (!pausado) return;
-      pausado = false;
-      ciclo();
-    }
-
-    /* Primera posición sin animación */
-    items.forEach(function (el) { el.style.transition = 'none'; });
-    posicionarReposo();
-    host.offsetWidth; // fuerza el cálculo antes de activar las transiciones
-    items.forEach(function (el) { el.style.transition = ''; });
-
-    if (total > 1) {
-      host.addEventListener('mouseenter', detener);
-      host.addEventListener('mouseleave', reanudar);
-      host.addEventListener('focusin', detener);
-      host.addEventListener('focusout', reanudar);
-      ciclo();
-    } else {
-      posicionarExpandida(0);
-    }
+    btnAnterior.addEventListener('click', function () { inicio = Math.max(0, inicio - 1); dibujar(); });
+    btnSiguiente.addEventListener('click', function () { inicio = inicio + 1; dibujar(); });
+    window.addEventListener('resize', dibujar);
+    dibujar();
   }
 
   /* Listado paginado de Noticias: 5 por fila, 3 filas por página */
@@ -329,7 +353,7 @@
       '&estado=eq.publicada&order=fecha_publicacion.desc' +
       '&limit=' + POR_PAGINA + '&offset=' + ((pagina - 1) * POR_PAGINA);
 
-    getConTotal('portal_noticias', params).then(function (res) {
+    cacheGet('noticias:p' + pagina, TTL_LISTADO, function () { return getConTotal('portal_noticias', params); }).then(function (res) {
       host.textContent = '';
       var rows = res.rows;
 
@@ -379,14 +403,14 @@
     var host = document.getElementById('noticiasPortalGrid');
     if (!host) return;
     host.innerHTML = '<p class="cms-empty">Cargando noticias…</p>';
-    get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&order=fecha_publicacion.desc&limit=' + NOTICIAS_INICIO)
+    cacheGet('noticias:inicio', TTL_LISTADO, function () { return get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&order=fecha_publicacion.desc&limit=' + NOTICIAS_INICIO); })
       .then(function (rows) {
         if (!rows.length) {
           host.className = '';
           host.innerHTML = '<p class="cms-empty">Próximamente publicaremos noticias de la gestión municipal.</p>';
           return;
         }
-        montarCarrusel(host, rows);
+        montarTira(host, rows);
       })
       .catch(function () {
         host.className = '';
@@ -410,7 +434,7 @@
       return;
     }
 
-    get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&id=eq.' + id).then(function (rows) {
+    cacheGet('noticia:' + id, TTL_LISTADO, function () { return get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&id=eq.' + id); }).then(function (rows) {
       if (!rows.length) {
         host.innerHTML = '<p class="cms-empty">Noticia no encontrada o ya no está publicada.</p>';
         return;
@@ -433,8 +457,20 @@
         '</div>' +
         '<h1 class="noticia-detalle__titulo">' + escapar(n.titulo) + '</h1>' +
         (n.resumen ? '<p class="noticia-detalle__resumen">' + escapar(n.resumen) + '</p>' : '') +
-        (n.imagen_path ? '<img class="noticia-detalle__img" src="' + portadaNoticia(n.imagen_path) + '" alt="" style="display:block;margin:0 auto 1.6rem;width:auto;height:auto;max-width:100%;max-height:min(340px,40vh);border-radius:16px;object-fit:contain" />' : '') +
-        '<div class="noticia-detalle__texto">' + parrafos + '</div>';
+        '<div class="noticia-detalle__cuerpo" id="noticiaCuerpo">' +
+          (n.imagen_path ? '<img class="noticia-detalle__img" src="' + portadaNoticia(n.imagen_path) + '" alt="" style="display:block;margin:0 auto 1.6rem;width:auto;height:auto;max-width:100%;max-height:min(460px,60vh);border-radius:16px;object-fit:contain" />' : '') +
+          '<div class="noticia-detalle__texto">' + parrafos + '</div>' +
+        '</div>';
+      /* Foto vertical: la imagen queda a la izquierda y el texto a la derecha */
+      var imgDet = host.querySelector('.noticia-detalle__img');
+      if (imgDet) {
+        var marcarVertical = function () {
+          if (imgDet.naturalHeight > imgDet.naturalWidth) {
+            host.querySelector('#noticiaCuerpo').classList.add('is-vertical');
+          }
+        };
+        if (imgDet.complete) marcarVertical(); else imgDet.addEventListener('load', marcarVertical);
+      }
     }).catch(function () {
       host.innerHTML = '<p class="cms-empty">No fue posible cargar la noticia en este momento.</p>';
     });
@@ -463,7 +499,7 @@
   function cargarTramites() {
     var data = window.FREITES_DATA;
     if (!data) return;
-    get('portal_tramites', 'select=id,nombre,descripcion,requisitos,procedimiento,categoria_id,oficina,horario,tiempo_estimado,costo,observaciones&estado=eq.activo&order=categoria_id.asc,nombre.asc')
+    cacheGet('tramites', TTL_TRAMITES, function () { return get('portal_tramites', 'select=id,nombre,descripcion,requisitos,procedimiento,categoria_id,oficina,horario,tiempo_estimado,costo,observaciones&estado=eq.activo&order=categoria_id.asc,nombre.asc'); })
       .then(function (rows) {
         data.tramites = rows.map(convertirTramite);
         document.dispatchEvent(new CustomEvent('tramites:datos', { detail: { error: false } }));
@@ -472,6 +508,13 @@
         data.tramites = [];
         document.dispatchEvent(new CustomEvent('tramites:datos', { detail: { error: true } }));
       });
+  }
+
+  /* Registra el service worker que guarda en caché las fotos de Supabase */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* sin caché: el sitio sigue funcionando */ });
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

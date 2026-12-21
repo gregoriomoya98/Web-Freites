@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://bkpdpycmiwvfoqahbjmo.supabase.co; connect-src 'self' https://bkpdpycmiwvfoqahbjmo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://bkpdpycmiwvfoqahbjmo.supabase.co; connect-src 'self' https://bkpdpycmiwvfoqahbjmo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.instagram.com" />
   <meta
     name="description"
     content="Portal oficial de la Alcaldía Bolivariana del Municipio General Pedro María Freites, Cantaura, Estado Anzoátegui, Venezuela."
   />
   <title>Inicio · Alcaldía Bolivariana de Freites</title>
 
-  <link rel="icon" type="image/svg+xml" href="./assets/logo-alcaldia-freites.svg" />
+  <link rel="icon" type="image/png" href="./assets/logo-navegador.png" />
   <link rel="stylesheet" href="./css/fonts.css" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=12" />
+  <link rel="stylesheet" href="./css/movil.css?v=12" />
 
   <style>
     /* Carrusel de imágenes de la portada (hero) */
@@ -145,6 +146,86 @@
       line-height: 1.5;
     }
 
+    /* Botón al perfil de Instagram */
+    .instagram-perfil {
+      display: inline-flex;
+      margin: 1.5rem auto 0;
+      padding: 0.8rem 1.4rem;
+      border-radius: 12px 4px 12px 4px;
+      background: var(--color-primary);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .instagram-perfil:hover {
+      background: var(--color-primary-dark);
+    }
+
+    .seccion-instagram {
+      text-align: center;
+    }
+
+    .seccion-instagram .section__header {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Publicaciones de Instagram */
+    .instagram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .instagram-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      overflow: hidden;
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .instagram-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .instagram-card__foto {
+      aspect-ratio: 4 / 5;
+      background: #dfe7f3;
+    }
+
+    .instagram-card__foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .instagram-card__texto {
+      margin: 0;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--color-text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Celulares: secciones con menos espacio vertical */
+    @media (max-width: 640px) {
+      .section {
+        padding: 2.75rem 0;
+      }
+    }
+
     /* Espaciado compacto entre Noticias y Parroquias */
     .seccion-identidad {
       padding-top: 1.5rem;
@@ -267,20 +348,8 @@
         República Bolivariana de Venezuela · Estado Anzoátegui
       </span>
       <div class="topbar__meta">
-        <span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          Lun – Vie: 8:00 a. m. – 4:00 p. m.
-        </span>
-        <a href="./atencion-ciudadana.html" class="topbar__link">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          Avenida Freites, frente a la Plaza Bolívar · Cantaura
-        </a>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Lun – Vie: 8:00 a. m. – 12:30 p. m. y 1:30 – 4:00 p. m.</span>
+        <a href="https://maps.app.goo.gl/1PKBTmxtT8mkRVqe6" class="topbar__link" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Avenida Freites, frente a la Plaza Bolívar · Cantaura</a>
       </div>
     </div>
   </div>
@@ -290,7 +359,7 @@
     <div class="container header__inner">
       <a href="./index.html" class="brand" aria-label="Inicio Alcaldía Bolivariana de Freites">
         <img
-          src="./assets/logo-alcaldia-freites.svg"
+          src="./assets/logo-horizontal.png"
           alt="Logo oficial Alcaldía Bolivariana de Freites"
           class="brand__logo"
           width="54"
@@ -301,7 +370,6 @@
           <span class="brand__title">FREITES</span>
         </div>
       </a>
-
       <button
         type="button"
         class="nav-toggle"
@@ -325,6 +393,7 @@
         <a href="./atencion-ciudadana.html" class="btn btn--primary btn--sm">
           Atención Ciudadana
         </a>
+        <div class="redes nav__redes"><a href="https://www.instagram.com/munfreitesanz/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram de la Alcaldía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a><a href="https://www.facebook.com/munfreitesanz/?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook de la Alcaldía"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.2V11H7.5v3.5H10V21h3.5v-6.5h2.6l.4-3.5h-3V8.6c0-.4.2-.6.5-.6z"></path></svg></a></div>
       </nav>
     </div>
   </header>
@@ -336,7 +405,7 @@
       <div class="container hero__grid">
         <div class="hero__content">
           <div class="hero__eyebrow">
-            Municipio Pedro María Freites · Cantaura
+            Municipio Pedro María Freites
           </div>
           <h1 class="hero__title">
             Alcaldía Bolivariana de Freites
@@ -507,6 +576,15 @@
         </div>
       </div>
     </section>
+    <!-- Publicaciones de Instagram (se muestran si js/instagram.js tiene enlaces) -->
+    <section class="section seccion-instagram" id="instagramSeccion" aria-labelledby="instagramTitulo">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">Redes sociales</span>
+          <h2 class="section__title" id="instagramTitulo">Síguenos en Instagram</h2>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Pie de página institucional -->
@@ -523,7 +601,7 @@
       <div class="footer__brand">
         <div class="footer__logo-wrap">
           <img
-            src="./assets/logo-alcaldia-freites.svg"
+            src="./assets/logo-freites-blanco.png"
             alt="Logo Alcaldía Bolivariana de Freites"
             width="52"
             height="52"
@@ -550,10 +628,10 @@
       </div>
 
       <div>
-        <h3>Sede Institucional</h3>
+        <h3>Ubicación y Horario</h3>
         <ul class="footer__contact">
           <li>Edificio Municipal, frente a la Plaza Bolívar de Cantaura, Estado Anzoátegui, Venezuela.</li>
-          <li>Horario: Lunes a Viernes · 8:00 a. m. – 4:00 p. m.</li>
+          <li>Horario: Lunes a viernes · 8:00 a. m. – 12:30 p. m. y 1:30 – 4:00 p. m.</li>
           <li>Parroquias: Cantaura · Libertador · Santa Rosa · Urica</li>
         </ul>
       </div>
@@ -563,14 +641,17 @@
       <div class="container footer__bottom-inner">
         <span>© <span id="currentYear"></span> Alcaldía Bolivariana del Municipio General Pedro María Freites.</span>
         <span>Portal Institucional</span>
+        <div class="footer__redes"><a href="https://www.instagram.com/munfreitesanz/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram de la Alcaldía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a><a href="https://www.facebook.com/munfreitesanz/?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook de la Alcaldía"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.2V11H7.5v3.5H10V21h3.5v-6.5h2.6l.4-3.5h-3V8.6c0-.4.2-.6.5-.6z"></path></svg></a></div>
       </div>
     </div>
   </footer>
 
-  <script src="./js/data.js"></script>
-  <script src="./js/app.js"></script>
-  <script src="./js/portal-content.js" defer></script>
+  <script src="./js/data.js?v=12"></script>
+  <script src="./js/app.js?v=12"></script>
+  <script src="./js/movil.js?v=12" defer></script>
+  <script src="./js/portal-content.js?v=12" defer></script>
 
-  <script src="./js/inicio.js" defer></script>
+  <script src="./js/inicio.js?v=12" defer></script>
+  <script src="./js/instagram.js?v=12" defer></script>
 </body>
 </html>

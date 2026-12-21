@@ -3,20 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://bkpdpycmiwvfoqahbjmo.supabase.co; connect-src 'self' https://bkpdpycmiwvfoqahbjmo.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://challenges.cloudflare.com" />
   <meta
     name="description"
     content="Canal de Atención Ciudadana de la Alcaldía Bolivariana del Municipio General Pedro María Freites."
   />
   <title>Atención Ciudadana · Alcaldía Bolivariana de Freites</title>
 
-  <link rel="icon" type="image/svg+xml" href="./assets/logo-alcaldia-freites.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="icon" type="image/png" href="./assets/logo-navegador.png" />
+  <link rel="stylesheet" href="./css/fonts.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=12" />
+  <link rel="stylesheet" href="./css/movil.css?v=12" />
 </head>
 <body data-page="atencion">
   <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
@@ -25,8 +22,8 @@
     <div class="container topbar__inner">
       <span class="topbar__badge">República Bolivariana de Venezuela · Estado Anzoátegui</span>
       <div class="topbar__meta">
-        <span>Lun – Vie: 8:00 a. m. – 4:00 p. m.</span>
-        <a href="./atencion-ciudadana.html" class="topbar__link">Sede Central · Cantaura</a>
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Lun – Vie: 8:00 a. m. – 12:30 p. m. y 1:30 – 4:00 p. m.</span>
+        <a href="https://maps.app.goo.gl/1PKBTmxtT8mkRVqe6" class="topbar__link" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Avenida Freites, frente a la Plaza Bolívar · Cantaura</a>
       </div>
     </div>
   </div>
@@ -35,7 +32,7 @@
     <div class="container header__inner">
       <a href="./index.html" class="brand" aria-label="Inicio Alcaldía Bolivariana de Freites">
         <img
-          src="./assets/logo-alcaldia-freites.svg"
+          src="./assets/logo-horizontal.png"
           alt="Logo oficial Alcaldía Bolivariana de Freites"
           class="brand__logo"
           width="54"
@@ -46,7 +43,6 @@
           <span class="brand__title">FREITES</span>
         </div>
       </a>
-
       <button
         type="button"
         class="nav-toggle"
@@ -63,11 +59,12 @@
       <nav class="nav" id="mainNav" aria-label="Navegación principal">
         <ul class="nav__list">
           <li><a href="./index.html" class="nav__link">Inicio</a></li>
+          <li><a href="./noticias.html" class="nav__link">Noticias</a></li>
           <li><a href="./municipio.html" class="nav__link">El Municipio</a></li>
           <li><a href="./tramites.html" class="nav__link">Trámites</a></li>
-          <li><a href="./gobierno.html" class="nav__link">Gobierno</a></li>
         </ul>
         <a href="./atencion-ciudadana.html" class="btn btn--primary btn--sm">Atención Ciudadana</a>
+        <div class="redes nav__redes"><a href="https://www.instagram.com/munfreitesanz/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram de la Alcaldía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a><a href="https://www.facebook.com/munfreitesanz/?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook de la Alcaldía"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.2V11H7.5v3.5H10V21h3.5v-6.5h2.6l.4-3.5h-3V8.6c0-.4.2-.6.5-.6z"></path></svg></a></div>
       </nav>
     </div>
   </header>
@@ -76,7 +73,6 @@
     <section class="page-banner blue-band">
       <div class="blue-band__stripes" aria-hidden="true"></div>
       <div class="container page-banner__inner">
-        <span class="page-banner__eyebrow">Municipio Pedro María Freites · Cantaura</span>
         <h1>Oficina de Atención Ciudadana</h1>
         <p>
           Registra tus solicitudes, reportes de servicios públicos o propuestas comunitarias para su
@@ -99,18 +95,17 @@
             <span class="section__eyebrow">Canal Directo</span>
             <h2 class="section__title">Información de Contacto y Horarios</h2>
             <p class="section__subtitle">
-              Este módulo está preparado para recibir requerimientos ciudadanos en Fase 1 y ampliarse
-              en próximas etapas con seguimiento en línea.
+              Este canal recibe tus requerimientos ciudadanos para su revisión institucional y su seguimiento.
             </p>
 
             <ul class="info-list">
               <li>
                 <strong>Sede Principal:</strong>
-                <span>Palacio Municipal, frente a la Plaza Bolívar de Cantaura, Estado Anzoátegui.</span>
+                <span>Edificio Municipal, frente a la Plaza Bolívar de Cantaura, Estado Anzoátegui.</span>
               </li>
               <li>
                 <strong>Horario de atención:</strong>
-                <span>Lunes a viernes, de 8:00 a. m. a 12:00 m. y de 1:00 p. m. a 4:00 p. m.</span>
+                <span>Lunes a viernes, de 8:00 a. m. a 12:30 m. y de 1:30 p. m. a 4:00 p. m.</span>
               </li>
               <li>
                 <strong>Cobertura territorial:</strong>
@@ -123,12 +118,9 @@
             <form
               name="atencion-ciudadana"
               method="POST"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
               id="atencionForm"
               novalidate
             >
-              <input type="hidden" name="form-name" value="atencion-ciudadana" />
               <p class="hidden">
                 <label>No llenar este campo si eres humano: <input name="bot-field" /></label>
               </p>
@@ -164,10 +156,10 @@
                   <label for="tipoSolicitud">Tipo de Requerimiento *</label>
                   <select id="tipoSolicitud" name="tipoSolicitud" class="input" required>
                     <option value="">Selecciona el motivo</option>
-                    <option value="Servicios Públicos">Servicios Públicos (Agua, alumbrado, vialidad)</option>
-                    <option value="Asistencia Social">Asistencia Social o Salud</option>
-                    <option value="Información de Trámites">Información sobre Trámites y Tributos</option>
-                    <option value="Propuesta Comunitaria">Propuesta o Proyecto Comunitario</option>
+                    <option value="1">Servicios Públicos (Agua, alumbrado, vialidad)</option>
+                    <option value="2">Asistencia Social o Salud</option>
+                    <option value="3">Información sobre Trámites y Tributos</option>
+                    <option value="4">Propuesta o Proyecto Comunitario</option>
                   </select>
                 </div>
 
@@ -184,11 +176,16 @@
                 </div>
               </div>
 
+              <div class="cf-turnstile-wrap">
+                <div class="cf-turnstile" data-sitekey="REEMPLAZAR_CON_SITE_KEY" data-theme="light" data-language="es"></div>
+              </div>
+
               <div class="form-feedback hidden" id="formFeedback" role="status" aria-live="polite"></div>
 
               <button type="submit" class="btn btn--primary btn--block">
-                Enviar solicitud ciudadana
+                Enviar solicitud
               </button>
+              <p class="form-privacidad">Tus datos se usan únicamente para atender tu solicitud y son tratados por la Alcaldía Bolivariana de Freites.</p>
             </form>
           </div>
         </div>
@@ -209,7 +206,7 @@
       <div class="footer__brand">
         <div class="footer__logo-wrap">
           <img
-            src="./assets/logo-alcaldia-freites.svg"
+            src="./assets/logo-freites-blanco.png"
             alt="Logo Alcaldía Bolivariana de Freites"
             width="52"
             height="52"
@@ -229,18 +226,18 @@
         <h3>Módulos del Portal</h3>
         <ul class="footer__links">
           <li><a href="./index.html">Inicio</a></li>
+          <li><a href="./noticias.html">Noticias</a></li>
           <li><a href="./municipio.html">El Municipio</a></li>
           <li><a href="./tramites.html">Trámites y Servicios</a></li>
-          <li><a href="./gobierno.html">Gobierno Municipal</a></li>
           <li><a href="./atencion-ciudadana.html">Atención Ciudadana</a></li>
         </ul>
       </div>
 
       <div>
-        <h3>Sede Institucional</h3>
+        <h3>Ubicación y Horario</h3>
         <ul class="footer__contact">
-          <li>Palacio Municipal, frente a la Plaza Bolívar de Cantaura, Estado Anzoátegui, Venezuela.</li>
-          <li>Horario: Lunes a Viernes · 8:00 a. m. – 4:00 p. m.</li>
+          <li>Edificio Municipal, frente a la Plaza Bolívar de Cantaura, Estado Anzoátegui, Venezuela.</li>
+          <li>Horario: Lunes a viernes · 8:00 a. m. – 12:30 p. m. y 1:30 – 4:00 p. m.</li>
           <li>Parroquias: Cantaura · Libertador · Santa Rosa · Urica</li>
         </ul>
       </div>
@@ -249,12 +246,15 @@
     <div class="footer__bottom">
       <div class="container footer__bottom-inner">
         <span>© <span id="currentYear"></span> Alcaldía Bolivariana del Municipio General Pedro María Freites.</span>
-        <span>Módulo Atención Ciudadana · Fase 1</span>
+        <span>Portal Institucional</span>
+        <div class="footer__redes"><a href="https://www.instagram.com/munfreitesanz/?hl=es" target="_blank" rel="noopener noreferrer" aria-label="Instagram de la Alcaldía"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a><a href="https://www.facebook.com/munfreitesanz/?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook de la Alcaldía"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4.2V11H7.5v3.5H10V21h3.5v-6.5h2.6l.4-3.5h-3V8.6c0-.4.2-.6.5-.6z"></path></svg></a></div>
       </div>
     </div>
   </footer>
 
-  <script src="./js/data.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="./js/data.js?v=12"></script>
+  <script src="./js/app.js?v=12"></script>
+  <script src="./js/movil.js?v=12" defer></script>
 </body>
 </html>

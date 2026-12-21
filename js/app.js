@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Módulo Gobierno Municipal
   const direccionesGrid = document.getElementById("direccionesGrid");
-  if (direccionesGrid && (page === "gobierno" || page === "municipio")) {
+  if (direccionesGrid && page === "gobierno") {
     direccionesGrid.innerHTML = data.direcciones
       .map(
         (d) => `
@@ -258,61 +258,118 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTramites();
   }
 
-  // Módulo Atención Ciudadana
+  // Módulo Atención Ciudadana: el envío pasa por la función enviar-solicitud, que verifica Turnstile
   if (page === "atencion") {
+    const SUPABASE_URL = "https://bkpdpycmiwvfoqahbjmo.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_glSr4d_PvbQpGOgSDsS2BQ_K5Kvi6cV";
+    const FUNCION_URL = `${SUPABASE_URL}/functions/v1/enviar-solicitud`;
     const atencionForm = document.getElementById("atencionForm");
     const formFeedback = document.getElementById("formFeedback");
+    const submitBtn = atencionForm ? atencionForm.querySelector('button[type="submit"]') : null;
 
     if (atencionForm && formFeedback) {
+      const mostrar = (texto, tipo) => {
+        formFeedback.textContent = texto;
+        formFeedback.className = `form-feedback is-${tipo}`;
+      };
+      const reiniciarCaptcha = () => {
+        if (window.turnstile) window.turnstile.reset();
+      };
+
       atencionForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         formFeedback.className = "form-feedback hidden";
 
-        const requiredFields = atencionForm.querySelectorAll("[required]");
-        let isValid = true;
+        // Tiempo de espera de 1 minuto entre envíos desde el mismo navegador
+        const COOLDOWN_MS = 60000;
+        const ultimo = Number(window.localStorage.getItem("ultimoEnvioAtencion") || 0);
+        if (Date.now() - ultimo < COOLDOWN_MS) {
+          mostrar("Ya enviaste una solicitud hace un momento. Espera un minuto antes de enviar otra.", "error");
+          return;
+        }
 
-        requiredFields.forEach((field) => {
-          const empty = !field.value.trim();
-          field.classList.toggle("is-invalid", empty);
-          if (empty) isValid = false;
+        // Campo trampa: si un robot lo llena, la función responde como si se hubiera guardado
+        const trampa = atencionForm.querySelector('[name="bot-field"]');
+
+        // Verificación de Turnstile: el token lo genera el widget de Cloudflare
+        const token = atencionForm.querySelector('[name="cf-turnstile-response"]');
+        if (!token || !token.value) {
+          mostrar("Completa la verificación de seguridad antes de enviar.", "error");
+          return;
+        }
+
+        const campos = atencionForm.querySelectorAll("[required]");
+        let valido = true;
+        campos.forEach((campo) => {
+          const vacio = !campo.value.trim();
+          campo.classList.toggle("is-invalid", vacio);
+          if (vacio) valido = false;
         });
-
-        if (!isValid) {
-          formFeedback.textContent = "Por favor completa todos los campos obligatorios marcados con (*).";
-          formFeedback.className = "form-feedback is-error";
+        if (!valido) {
+          mostrar("Por favor completa todos los campos obligatorios marcados con (*).", "error");
           return;
         }
 
-        const isLocal = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
-
-        if (isLocal) {
-          formFeedback.textContent =
-            "Vista previa local: los datos son válidos. Al desplegar en Netlify se registrarán automáticamente en Netlify Forms.";
-          formFeedback.className = "form-feedback is-success";
-          atencionForm.reset();
-          return;
-        }
-
-        try {
-          const formData = new FormData(atencionForm);
-          const response = await fetch("/", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(formData).toString()
-          });
-
-          if (response.ok) {
-            formFeedback.textContent =
-              "Solicitud enviada correctamente. La Oficina de Atención Ciudadana procesará tu requerimiento.";
-            formFeedback.className = "form-feedback is-success";
-            atencionForm.reset();
-          } else {
-            throw new Error("Error de envío");
+        // Mismas reglas que valida la función y la base, para avisar antes de enviar
+        const reglas = [
+          { campo: "nombre", etiqueta: "Nombre y Apellido", min: 3, max: 120 },
+          { campo: "cedula", etiqueta: "Cédula de Identidad", min: 5, max: 20 },
+          { campo: "telefono", etiqueta: "Teléfono de Contacto", min: 7, max: 20 },
+          { campo: "mensaje", etiqueta: "Descripción de la Solicitud", min: 10, max: 2000 }
+        ];
+        for (const r of reglas) {
+          const largo = atencionForm[r.campo].value.trim().length;
+          if (largo < r.min || largo > r.max) {
+            atencionForm[r.campo].classList.add("is-invalid");
+            mostrar(`${r.etiqueta}: debe tener entre ${r.min} y ${r.max} caracteres.`, "error");
+            return;
           }
+        }
+
+        const datos = {
+          nombre: atencionForm.nombre.value.trim(),
+          cedula: atencionForm.cedula.value.trim(),
+          telefono: atencionForm.telefono.value.trim(),
+          parroquia: atencionForm.parroquia.value,
+          tipo_solicitud_id: Number(atencionForm.tipoSolicitud.value),
+          mensaje: atencionForm.mensaje.value.trim(),
+          turnstile: token.value,
+          bot_field: trampa ? trampa.value : ""
+        };
+
+        const textoBoton = submitBtn ? submitBtn.textContent : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Enviando…";
+        }
+        try {
+          const res = await fetch(FUNCION_URL, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+          });
+          let cuerpo = {};
+          try { cuerpo = await res.json(); } catch (_) { /* sin cuerpo legible */ }
+
+          if (!res.ok) {
+            console.error("Error al enviar solicitud:", res.status, cuerpo);
+            const detalle = cuerpo.detalle ? ` (${JSON.stringify(cuerpo.detalle)})` : "";
+            mostrar((cuerpo.message || "No se pudo enviar en este momento. Intenta nuevamente más tarde.") + detalle, "error");
+            reiniciarCaptcha();
+            return;
+          }
+          window.localStorage.setItem("ultimoEnvioAtencion", String(Date.now()));
+          atencionForm.reset();
+          reiniciarCaptcha();
+          mostrar("Solicitud enviada correctamente. La Oficina de Atención Ciudadana gestionará tu solicitud y se contactará a través del número de teléfono asignado.", "success");
         } catch (err) {
-          formFeedback.textContent =
-            "No se pudo enviar en este momento. Intenta nuevamente más tarde.";
-          formFeedback.className = "form-feedback is-error";
+          mostrar("No se pudo enviar en este momento. Intenta nuevamente más tarde.", "error");
+          reiniciarCaptcha();
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = textoBoton;
+          }
         }
       });
     }

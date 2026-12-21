@@ -1,0 +1,627 @@
+/* ==========================================================================
+   Ajustes para celulares y tabletas (se carga después de styles.css)
+   ========================================================================== */
+
+/* Barra superior: en celulares se oculta (el horario y la sede están en el pie) */
+@media (max-width: 768px) {
+  .topbar {
+    display: none;
+  }
+
+  .header__inner {
+    min-height: 64px;
+  }
+
+  .brand__logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand__title {
+    font-size: 1.3rem;
+  }
+
+  /* Menú con animación de apertura y cierre */
+  .nav {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem 1.5rem;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+  }
+
+  .nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .nav__list {
+    gap: 0.35rem;
+  }
+
+  .nav__link {
+    display: block;
+    padding: 0.9rem 1rem;
+    font-size: 1rem;
+  }
+
+  .nav .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.9rem 1rem;
+  }
+
+  /* Hamburguesa que se convierte en X */
+  .nav-toggle span {
+    transition: transform 0.3s ease, opacity 0.2s ease;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+  }
+
+  /* Botones Atención Ciudadana y Consultar trámites en una sola fila */
+  .hero__actions {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+  }
+
+  .hero__actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.7rem 0.5rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  /* Parroquias en Inicio: tarjetas compactas en dos columnas */
+  .parroquias-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  .parroquias-grid .parroquia-card {
+    padding: 12px;
+    border-top-width: 3px;
+  }
+
+  .parroquias-grid .parroquia-card__tag {
+    font-size: 0.65rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .parroquias-grid .parroquia-card h3 {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+  }
+
+  .parroquias-grid .parroquia-card p {
+    font-size: 0.78rem;
+    margin: 0 0 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .parroquias-grid .parroquia-card__meta {
+    font-size: 0.72rem;
+  }
+
+  /* Foto de fondo de la parroquia cuando la tarjeta está centrada en la pantalla */
+  .parroquias-grid .parroquia-card.is-enfocada::before {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .parroquias-grid .parroquia-card.is-enfocada::after {
+    opacity: 1;
+  }
+
+  .parroquias-grid .parroquia-card.is-enfocada > * {
+    color: #ffffff;
+  }
+
+  .parroquias-grid .parroquia-card.is-enfocada .parroquia-card__tag {
+    background: #ffffff;
+    color: #123477;
+  }
+
+  /* Modal de trámites dentro de la pantalla */
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .modal {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .modal__header {
+    padding: 1rem 1rem 0.75rem;
+  }
+
+  .modal__header h2 {
+    font-size: 1.1rem;
+  }
+
+  .modal__body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding: 1rem;
+  }
+
+  .modal__meta {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .modal__footer {
+    padding: 0.75rem 1rem;
+  }
+
+  .modal__footer .btn {
+    flex: 1 1 auto;
+  }
+
+  /* Botón de Instagram del tamaño de su contenido */
+  .instagram-perfil {
+    display: flex;
+    width: fit-content;
+    margin: 1.25rem auto 0;
+  }
+}
+
+/* Atención Ciudadana: el formulario primero y la información de sede debajo, más pequeña */
+@media (max-width: 980px) {
+  .atencion-layout .form-card {
+    order: -1;
+  }
+
+  .atencion-info {
+    order: 2;
+  }
+
+  .atencion-info .section__title {
+    font-size: 1.25rem;
+  }
+
+  .atencion-info .section__subtitle {
+    font-size: 0.88rem;
+  }
+
+  .info-list {
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .info-list li {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .info-list strong {
+    font-size: 0.8rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .info-list span {
+    font-size: 0.8rem;
+  }
+}
+
+/* ==========================================================================
+   Correcciones móviles de alta prioridad (sobrescriben estilos en línea de Inicio)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Foto de la parroquia al centrarse en pantalla (Inicio usa selectores con ID, por eso !important) */
+  #parroquiasPreviewGrid .parroquia-card.is-enfocada::before,
+  .parroquias-grid .parroquia-card.is-enfocada::before {
+    clip-path: inset(0 0 0 0) !important;
+  }
+
+  #parroquiasPreviewGrid .parroquia-card.is-enfocada::after,
+  .parroquias-grid .parroquia-card.is-enfocada::after {
+    opacity: 1 !important;
+  }
+
+  /* Botón de Instagram del tamaño de su texto, centrado */
+  .instagram-accion {
+    display: flex;
+    justify-content: center;
+  }
+
+  .instagram-perfil {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: 100%;
+    margin: 0 !important;
+  }
+
+  /* Hero: botones y carrusel más juntos */
+  .hero__grid {
+    gap: 1rem !important;
+  }
+
+  .hero__actions {
+    margin-bottom: 0 !important;
+  }
+
+  /* Pie de página más compacto */
+  .footer__grid {
+    padding: 2rem 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .footer h3 {
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer__logo-wrap strong {
+    font-size: 1rem;
+  }
+
+  .footer__brand p {
+    font-size: 0.8rem;
+  }
+
+  .footer__links {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .footer__contact {
+    font-size: 0.78rem;
+    gap: 0.35rem;
+  }
+
+  .footer__bottom {
+    padding: 0.75rem 0;
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   Logo, redes sociales y menú desplegable
+   ========================================================================== */
+.brand__logo {
+  height: 64px;
+  width: auto;
+}
+
+.footer__logo-wrap img {
+  height: 56px;
+  width: auto;
+}
+
+.header__inner {
+  gap: 0.75rem;
+}
+
+.header__redes {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.redes {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.redes a {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #123477;
+  color: #ffffff;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.redes a:hover {
+  background: #0b2358;
+  transform: translateY(-2px);
+}
+
+.redes a:focus-visible {
+  outline: 3px solid #f5c400;
+  outline-offset: 2px;
+}
+
+.redes svg {
+  width: 18px;
+  height: 18px;
+}
+
+.footer__redes {
+  margin-left: auto;
+}
+
+@media (max-width: 768px) {
+  .brand__logo {
+    height: 52px;
+  }
+
+  .header__redes a {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header__redes svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Menú desplegable con sombra suave para separarlo del resto */
+  .nav.is-open {
+    box-shadow: 0 14px 30px rgba(15, 35, 65, 0.18), 0 2px 6px rgba(15, 35, 65, 0.08);
+    border-top: 1px solid #e5eaf1;
+  }
+
+  /* Botón de Instagram: ancho de su contenido */
+  .instagram-accion {
+    width: 100%;
+  }
+
+  .instagram-perfil {
+    width: max-content !important;
+  }
+}
+
+/* ==========================================================================
+   Logos definitivos: encabezado (logo completo), pestaña (ícono) y pie (blanco)
+   ========================================================================== */
+.brand__logo {
+  height: 84px;
+  width: auto;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* El logo completo ya incluye el texto "Alcaldía Bolivariana Freites" */
+.brand__text {
+  display: none;
+}
+
+.footer__logo-wrap img {
+  height: 88px;
+  width: auto;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 768px) {
+  .brand__logo {
+    height: 64px;
+  }
+
+  .footer__logo-wrap img {
+    height: 72px;
+  }
+}
+
+/* Logo horizontal con texto en el encabezado */
+.brand__logo {
+  height: 56px;
+  width: auto;
+}
+
+/* Redes sociales más grandes */
+.redes a {
+  width: 44px;
+  height: 44px;
+}
+
+.redes svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 768px) {
+  .brand__logo {
+    height: 42px;
+  }
+
+  .header__redes a {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header__redes svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Botón de Instagram: ancho de su texto, centrado */
+  #instagramSeccion .instagram-perfil {
+    width: auto !important;
+    align-self: center;
+  }
+}
+
+/* Redes sociales dentro del menú (escritorio y celular) */
+.nav__redes {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav__redes a {
+  width: 40px;
+  height: 40px;
+}
+
+.nav__redes svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 768px) {
+  .nav__redes {
+    padding-top: 0.5rem;
+  }
+
+  .nav__redes a {
+    width: 46px;
+    height: 46px;
+  }
+
+  .nav__redes svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Vocación de la parroquia: blanca cuando la foto está a la vista */
+#parroquiasPreviewGrid .parroquia-card.is-enfocada .parroquia-card__meta,
+.parroquias-grid .parroquia-card.is-enfocada .parroquia-card__meta,
+#parroquiasPreviewGrid .parroquia-card:hover .parroquia-card__meta,
+.parroquias-grid .parroquia-card:hover .parroquia-card__meta {
+  color: #ffffff !important;
+}
+
+/* Publicaciones destacadas de Instagram: tamaño normalizado y esqueleto de carga */
+.instagram-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  justify-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.instagram-embed {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 560px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  box-shadow: 0 6px 18px rgba(15, 35, 65, 0.08);
+}
+
+.instagram-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.instagram-embed.is-cargado iframe {
+  opacity: 1;
+}
+
+.instagram-embed__esqueleto {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, #e8edf5 25%, #f6f8fc 50%, #e8edf5 75%);
+  background-size: 200% 100%;
+  animation: esqueletoBrillo 1.4s ease-in-out infinite;
+  transition: opacity 0.35s ease;
+}
+
+.instagram-embed.is-cargado .instagram-embed__esqueleto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes esqueletoBrillo {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (max-width: 900px) {
+  .instagram-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .instagram-embed {
+    height: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instagram-embed__esqueleto {
+    animation: none;
+  }
+}
+
+/* Publicaciones de Instagram: tamaño uniforme y centradas */
+.instagram-grid {
+  grid-template-columns: repeat(3, minmax(0, 380px));
+  justify-content: center;
+  justify-items: center;
+  gap: 20px;
+}
+
+.instagram-embed {
+  width: 380px;
+  max-width: 100%;
+  height: 440px;
+}
+
+@media (max-width: 900px) {
+  .instagram-grid {
+    grid-template-columns: minmax(0, 380px);
+    justify-content: center;
+  }
+
+  .instagram-embed {
+    height: 440px;
+  }
+}
+
+/* Cuadrícula de Instagram a todo el ancho, con columnas iguales y tarjetas centradas */
+#instagramSeccion .instagram-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  justify-content: stretch;
+  gap: 20px;
+}
+
+#instagramSeccion .instagram-embed {
+  width: 100%;
+  max-width: 380px;
+  height: 440px;
+}
+
+@media (max-width: 900px) {
+  #instagramSeccion .instagram-grid {
+    grid-template-columns: minmax(0, 380px);
+    justify-content: center;
+  }
+}
