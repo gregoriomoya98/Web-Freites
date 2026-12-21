@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="./assets/logo-navegador.png" />
   <link rel="stylesheet" href="./css/fonts.css" />
   <link rel="stylesheet" href="./css/styles.css?v=12" />
-  <link rel="stylesheet" href="./css/movil.css?v=13" />
+  <link rel="stylesheet" href="./css/movil.css?v=14" />
 
   <style>
     /* Carrusel de imágenes de la portada (hero) */
@@ -169,41 +169,6 @@
     .seccion-instagram .section__header {
       margin-left: auto;
       margin-right: auto;
-    }
-
-    /* Publicaciones de Instagram */
-    .instagram-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 326px), 1fr));
-      align-items: start;
-      gap: 16px;
-      max-width: 1100px;
-      margin: 0 auto;
-      overflow-x: auto;
-    }
-
-    .instagram-embed {
-      width: 100%;
-      min-width: 326px;
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* Instagram requiere conservar el ancho mínimo de su inserción oficial. */
-    .instagram-embed .instagram-media {
-      box-sizing: border-box;
-      width: 100% !important;
-      min-width: 326px !important;
-      max-width: 540px !important;
-      margin: 0 auto !important;
-    }
-
-    .instagram-embed iframe {
-      display: block;
-      width: 100%;
-      min-width: 326px;
-      max-width: 540px;
-      border: 0;
     }
 
     .instagram-card {
@@ -604,12 +569,62 @@
         </div>
       </div>
     </section>
-    <!-- Publicaciones de Instagram (se muestran si js/instagram.js tiene enlaces) -->
+    <!-- Las tres tarjetas permanecen visibles y muestran skeleton mientras cargan los embeds. -->
     <section class="section seccion-instagram" id="instagramSeccion" aria-labelledby="instagramTitulo">
       <div class="container">
         <div class="section__header">
           <span class="section__eyebrow">Redes sociales</span>
           <h2 class="section__title" id="instagramTitulo">Síguenos en Instagram</h2>
+        </div>
+        <div class="instagram-grid" id="instagramGrid" aria-live="polite" aria-busy="true">
+        <article class="instagram-embed is-cargando" aria-label="Publicación destacada 1">
+          <div class="instagram-embed__esqueleto" aria-hidden="true">
+            <div class="instagram-skeleton__cabecera">
+              <span class="instagram-skeleton__avatar"></span>
+              <span class="instagram-skeleton__lineas">
+                <span class="instagram-skeleton__barra"></span>
+                <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+              </span>
+            </div>
+            <div class="instagram-skeleton__medio"></div>
+            <div class="instagram-skeleton__pie">
+              <span class="instagram-skeleton__barra"></span>
+              <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+            </div>
+          </div>
+        </article>
+        <article class="instagram-embed is-cargando" aria-label="Publicación destacada 2">
+          <div class="instagram-embed__esqueleto" aria-hidden="true">
+            <div class="instagram-skeleton__cabecera">
+              <span class="instagram-skeleton__avatar"></span>
+              <span class="instagram-skeleton__lineas">
+                <span class="instagram-skeleton__barra"></span>
+                <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+              </span>
+            </div>
+            <div class="instagram-skeleton__medio"></div>
+            <div class="instagram-skeleton__pie">
+              <span class="instagram-skeleton__barra"></span>
+              <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+            </div>
+          </div>
+        </article>
+        <article class="instagram-embed is-cargando" aria-label="Publicación destacada 3">
+          <div class="instagram-embed__esqueleto" aria-hidden="true">
+            <div class="instagram-skeleton__cabecera">
+              <span class="instagram-skeleton__avatar"></span>
+              <span class="instagram-skeleton__lineas">
+                <span class="instagram-skeleton__barra"></span>
+                <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+              </span>
+            </div>
+            <div class="instagram-skeleton__medio"></div>
+            <div class="instagram-skeleton__pie">
+              <span class="instagram-skeleton__barra"></span>
+              <span class="instagram-skeleton__barra instagram-skeleton__barra--corta"></span>
+            </div>
+          </div>
+        </article>
         </div>
       </div>
     </section>
@@ -680,6 +695,6 @@
   <script src="./js/portal-content.js?v=12" defer></script>
 
   <script src="./js/inicio.js?v=12" defer></script>
-  <script src="./js/instagram.js?v=12" defer></script>
+  <script src="./js/instagram.js?v=13" defer></script>
 </body>
 </html>
