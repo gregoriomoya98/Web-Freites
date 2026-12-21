@@ -37,7 +37,7 @@
 
   /* Acepta publicaciones y reels públicos; normaliza el enlace y descarta parámetros. */
   function urlPublicacion(enlace) {
-    var m = String(enlace || '').match(/^https?:\\/\\/(?:www\\.)?instagram\\.com\\/(p|reel)\\/([A-Za-z0-9_-]+)/i);
+    var m = String(enlace || '').match(/^https?:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)/i);
     return m ? 'https://www.instagram.com/' + m[1].toLowerCase() + '/' + m[2] + '/' : null;
   }
 
