@@ -68,26 +68,71 @@
     }
   }
 
+  var MAX_INTENTOS_SCRIPT_INSTAGRAM = 3;
+  var intentosScriptInstagram = 0;
+  var temporizadorReintentoInstagram = null;
+
+  function programarReintentoInstagram() {
+    if (intentosScriptInstagram >= MAX_INTENTOS_SCRIPT_INSTAGRAM ||
+        temporizadorReintentoInstagram !== null) {
+      return;
+    }
+
+    /* Reintentos limitados para cubrir fallos transitorios de red o del navegador. */
+    var espera = 1500 * intentosScriptInstagram;
+    temporizadorReintentoInstagram = window.setTimeout(function () {
+      temporizadorReintentoInstagram = null;
+      cargarScriptInstagram();
+    }, espera);
+  }
+
   function cargarScriptInstagram() {
-    if (window.instgrm && window.instgrm.Embeds) {
+    if (window.instgrm && window.instgrm.Embeds &&
+        typeof window.instgrm.Embeds.process === 'function') {
+      if (temporizadorReintentoInstagram !== null) {
+        window.clearTimeout(temporizadorReintentoInstagram);
+        temporizadorReintentoInstagram = null;
+      }
       procesarEmbeds();
       return;
     }
 
-    var existente = document.querySelector('script[src="' + URL_SCRIPT_INSTAGRAM + '"]');
-    if (existente) {
-      existente.addEventListener('load', procesarEmbeds, { once: true });
+    /* No duplicar una descarga que todavía está en curso. */
+    if (document.querySelector('script[data-instagram-embed="true"]')) {
       return;
     }
+
+    if (intentosScriptInstagram >= MAX_INTENTOS_SCRIPT_INSTAGRAM) {
+      return;
+    }
+
+    intentosScriptInstagram++;
 
     var script = document.createElement('script');
     script.src = URL_SCRIPT_INSTAGRAM;
     script.async = true;
-    script.onload = procesarEmbeds;
-    script.onerror = function () {
-      /* Los enlaces de respaldo permanecen visibles si Meta no está disponible. */
+    script.setAttribute('data-instagram-embed', 'true');
+
+    script.onload = function () {
+      if (window.instgrm && window.instgrm.Embeds &&
+          typeof window.instgrm.Embeds.process === 'function') {
+        intentosScriptInstagram = 0;
+        procesarEmbeds();
+        return;
+      }
+
+      /* Si el archivo respondió pero no inicializó la API, permitir otro intento. */
+      script.remove();
+      programarReintentoInstagram();
     };
-    document.body.appendChild(script);
+
+    script.onerror = function () {
+      /* Eliminar el elemento fallido: conservarlo impediría que un reintento lo sustituya. */
+      script.remove();
+      programarReintentoInstagram();
+    };
+
+    document.head.appendChild(script);
   }
 
   function mostrarPublicaciones(contenedor, filas) {
