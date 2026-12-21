@@ -534,8 +534,8 @@
   width: 100%;
   height: 100%;
   border: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  /* Los embeds actuales no añaden la clase .is-cargado; no ocultarlos por defecto. */
+  opacity: 1;
 }
 
 .instagram-embed.is-cargado iframe {
