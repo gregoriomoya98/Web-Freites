@@ -58,8 +58,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Helper para tarjetas de parroquia
-  const renderParroquiaCard = (p) => `
-    <article class="parroquia-card">
+  const esqueletoParroquia = `
+    <div class="parroquia-card__esqueleto" aria-hidden="true">
+      <span class="parroquia-skeleton__barra parroquia-skeleton__barra--etiqueta"></span>
+      <span class="parroquia-skeleton__barra parroquia-skeleton__barra--titulo"></span>
+      <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+      <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+      <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto-corto"></span>
+    </div>
+  `;
+
+  // Helper para tarjetas de parroquia
+  const renderParroquiaCard = (p, mostrarEsqueleto = false) => `
+    <article class="parroquia-card${mostrarEsqueleto ? " is-foto-cargando" : ""}" data-parroquia="${esc(p.nombre)}">
+      ${mostrarEsqueleto ? esqueletoParroquia : ""}
       <span class="parroquia-card__tag">${p.rol}</span>
       <h3>${p.nombre}</h3>
       <p>${p.descripcion}</p>
@@ -67,10 +79,40 @@ document.addEventListener("DOMContentLoaded", () => {
     </article>
   `;
 
-  // Vista previa de parroquias en Inicio
+  // Vista previa de parroquias en Inicio: mantiene el esqueleto hasta cargar cada fotografía
   const parroquiasPreviewGrid = document.getElementById("parroquiasPreviewGrid");
   if (parroquiasPreviewGrid && page === "inicio") {
-    parroquiasPreviewGrid.innerHTML = data.parroquias.map(renderParroquiaCard).join("");
+    parroquiasPreviewGrid.innerHTML = data.parroquias.map((p) => renderParroquiaCard(p, true)).join("");
+
+    const fotosParroquias = {
+      "Cantaura": "./assets/portada/plaza-bolivar-cantaura.jpg",
+      "Libertador": "./assets/portada/mundo-nuevo.jpg",
+      "Santa Rosa": "./assets/portada/iglesia-santa-rosa.jpg",
+      "Urica": "./assets/portada/arco-urica.jpg"
+    };
+
+    parroquiasPreviewGrid.querySelectorAll(".parroquia-card.is-foto-cargando").forEach((card) => {
+      const ruta = fotosParroquias[card.dataset.parroquia];
+      if (!ruta) {
+        card.classList.remove("is-foto-cargando");
+        return;
+      }
+
+      const imagen = new Image();
+      let finalizada = false;
+      const finalizar = () => {
+        if (finalizada) return;
+        finalizada = true;
+        card.classList.remove("is-foto-cargando");
+      };
+
+      imagen.addEventListener("load", finalizar, { once: true });
+      imagen.addEventListener("error", finalizar, { once: true });
+      imagen.src = ruta;
+
+      if (imagen.complete) finalizar();
+      window.setTimeout(finalizar, 10000);
+    });
   }
 
   // Módulo El Municipio
