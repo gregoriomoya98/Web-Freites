@@ -213,6 +213,11 @@
 
     if (n.imagen_path) {
       a.appendChild(fotoNoticia(n.imagen_path, ''));
+    } else {
+      var fotoVacia = document.createElement('div');
+      fotoVacia.className = 'noticia-foto noticia-foto--sin-imagen';
+      fotoVacia.setAttribute('aria-hidden', 'true');
+      a.appendChild(fotoVacia);
     }
 
     var body = document.createElement('div');
@@ -284,63 +289,102 @@
   }
 
   /* Inicio: franja horizontal de hasta 10 noticias; se ven 5 y los botones desplazan la franja */
+  /* Inicio: conserva los skeletons iniciales y transforma cada uno en noticia sin alterar el espacio */
   function montarTira(host, noticias) {
     host.className = 'noticias-tira';
-    host.textContent = '';
+    host.setAttribute('aria-busy', 'false');
 
-    var btnAnterior = document.createElement('button');
-    btnAnterior.type = 'button';
-    btnAnterior.className = 'noticias-tira__btn';
-    btnAnterior.setAttribute('aria-label', 'Ver noticias anteriores');
-    btnAnterior.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+    var pista = host.querySelector('.noticias-tira__pista');
+    var btnAnterior = host.querySelector('.noticias-tira__btn[aria-label="Ver noticias anteriores"]');
+    var btnSiguiente = host.querySelector('.noticias-tira__btn[aria-label="Ver más noticias"]');
 
-    var ventana = document.createElement('div');
-    ventana.className = 'noticias-tira__ventana';
+    if (!pista) {
+      host.innerHTML = '';
+      var ventana = document.createElement('div');
+      ventana.className = 'noticias-tira__ventana';
+      pista = document.createElement('div');
+      pista.className = 'noticias-tira__pista';
+      ventana.appendChild(pista);
+      btnAnterior = document.createElement('button');
+      btnAnterior.type = 'button';
+      btnAnterior.className = 'noticias-tira__btn';
+      btnAnterior.setAttribute('aria-label', 'Ver noticias anteriores');
+      btnAnterior.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>';
+      btnSiguiente = document.createElement('button');
+      btnSiguiente.type = 'button';
+      btnSiguiente.className = 'noticias-tira__btn';
+      btnSiguiente.setAttribute('aria-label', 'Ver más noticias');
+      btnSiguiente.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
+      host.append(btnAnterior, ventana, btnSiguiente);
+    }
 
-    var pista = document.createElement('div');
-    pista.className = 'noticias-tira__pista';
-    noticias.forEach(function (n) {
+    var existentes = Array.prototype.slice.call(pista.children);
+    var nuevas = [];
+
+    noticias.forEach(function (n, indice) {
       var tarjeta = tarjetaNoticia(n);
-      tarjeta.classList.add('noticias-tira__item');
-      pista.appendChild(tarjeta);
+      tarjeta.classList.add('noticias-tira__item', 'is-apareciendo');
+      if (existentes[indice]) {
+        pista.replaceChild(tarjeta, existentes[indice]);
+      } else {
+        pista.appendChild(tarjeta);
+      }
+      nuevas.push(tarjeta);
     });
-    ventana.appendChild(pista);
 
-    var btnSiguiente = document.createElement('button');
-    btnSiguiente.type = 'button';
-    btnSiguiente.className = 'noticias-tira__btn';
-    btnSiguiente.setAttribute('aria-label', 'Ver más noticias');
-    btnSiguiente.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
-
-    host.append(btnAnterior, ventana, btnSiguiente);
+    existentes.slice(noticias.length).forEach(function (sobrante) {
+      sobrante.classList.add('is-retirando');
+      window.setTimeout(function () {
+        if (sobrante.parentNode) sobrante.parentNode.removeChild(sobrante);
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+    });
 
     var inicio = 0;
     var total = noticias.length;
 
     function visiblesActuales() {
-      var w = window.innerWidth;
-      if (w < 480) return 1;
-      if (w < 768) return 2;
-      if (w < 1100) return 3;
+      var ancho = window.innerWidth;
+      if (ancho < 480) return 1;
+      if (ancho < 768) return 2;
+      if (ancho < 1100) return 3;
       return VISIBLES_INICIO;
     }
 
     function dibujar() {
-      var visibles = visiblesActuales();
-      host.style.setProperty('--v', String(visibles));
+      var visibles = Math.min(visiblesActuales(), total);
+      host.style.setProperty('--v', String(Math.max(1, visibles)));
       var maximo = Math.max(0, total - visibles);
       if (inicio > maximo) inicio = maximo;
-      var primera = pista.children[0];
-      var paso = primera ? primera.offsetWidth + 16 : 0;
+
+      var primera = nuevas[0];
+      var paso = primera ? primera.getBoundingClientRect().width + 16 : 0;
       pista.style.transform = 'translateX(-' + (inicio * paso) + 'px)';
+
+      var hayNavegacion = maximo > 0;
+      btnAnterior.hidden = !hayNavegacion;
+      btnSiguiente.hidden = !hayNavegacion;
       btnAnterior.disabled = inicio === 0;
       btnSiguiente.disabled = inicio >= maximo;
     }
 
-    btnAnterior.addEventListener('click', function () { inicio = Math.max(0, inicio - 1); dibujar(); });
-    btnSiguiente.addEventListener('click', function () { inicio = inicio + 1; dibujar(); });
+    btnAnterior.addEventListener('click', function () {
+      inicio = Math.max(0, inicio - 1);
+      dibujar();
+    });
+    btnSiguiente.addEventListener('click', function () {
+      inicio = Math.min(Math.max(0, total - visiblesActuales()), inicio + 1);
+      dibujar();
+    });
     window.addEventListener('resize', dibujar);
+
     dibujar();
+    window.requestAnimationFrame(function () {
+      nuevas.forEach(function (tarjeta) {
+        tarjeta.classList.remove('is-apareciendo');
+        tarjeta.classList.add('is-lista');
+      });
+      dibujar();
+    });
   }
 
   /* Listado paginado de Noticias: 5 por fila, 3 filas por página */
@@ -399,23 +443,45 @@
     });
   }
 
+  /* Retira el esqueleto antes de presentar el estado vacío, sin saltos de altura */
+  function mostrarVacioSuave(host, mensaje) {
+    host.setAttribute('aria-busy', 'false');
+    var reducida = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var duracion = reducida ? 0 : 620;
+    var altura = Math.ceil(host.getBoundingClientRect().height);
+
+    host.style.overflow = 'hidden';
+    host.style.maxHeight = altura + 'px';
+    host.classList.add('noticias-tira--retirando');
+    void host.offsetHeight;
+
+    window.requestAnimationFrame(function () {
+      host.style.maxHeight = '0px';
+    });
+
+    window.setTimeout(function () {
+      host.className = 'cms-empty noticias-empty-state';
+      host.removeAttribute('style');
+      host.textContent = mensaje;
+    }, duracion);
+  }
+
   function renderInicio() {
     var host = document.getElementById('noticiasPortalGrid');
     if (!host) return;
-    host.innerHTML = '<p class="cms-empty">Cargando noticias…</p>';
-    cacheGet('noticias:inicio', TTL_LISTADO, function () { return get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&order=fecha_publicacion.desc&limit=' + NOTICIAS_INICIO); })
-      .then(function (rows) {
-        if (!rows.length) {
-          host.className = '';
-          host.innerHTML = '<p class="cms-empty">Próximamente publicaremos noticias de la gestión municipal.</p>';
-          return;
-        }
-        montarTira(host, rows);
-      })
-      .catch(function () {
-        host.className = '';
-        host.innerHTML = '<p class="cms-empty">No fue posible cargar las noticias en este momento.</p>';
-      });
+
+    host.setAttribute('aria-busy', 'true');
+    cacheGet('noticias:inicio', TTL_LISTADO, function () {
+      return get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&order=fecha_publicacion.desc&limit=' + NOTICIAS_INICIO);
+    }).then(function (rows) {
+      if (!rows.length) {
+        mostrarVacioSuave(host, 'Próximamente publicaremos noticias de la gestión municipal.');
+        return;
+      }
+      montarTira(host, rows);
+    }).catch(function () {
+      mostrarVacioSuave(host, 'No fue posible cargar las noticias en este momento.');
+    });
   }
 
   function renderNoticiasPagina() {
