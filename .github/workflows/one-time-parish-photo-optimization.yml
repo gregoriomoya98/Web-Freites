@@ -1,0 +1,70 @@
+name: One-time lossless parish photo optimization
+
+on:
+  push:
+    branches:
+      - maintenance/lossless-parish-photo-optimization
+
+permissions:
+  contents: write
+
+jobs:
+  optimize-parish-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install lossless JPEG tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libjpeg-turbo-progs
+
+      - name: Optimize and verify original pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            assets/portada/plaza-bolivar-cantaura.jpg
+            assets/portada/mundo-nuevo.jpg
+            assets/portada/iglesia-santa-rosa.jpg
+            assets/portada/arco-urica.jpg
+          )
+
+          for file in "${files[@]}"; do
+            test -s "$file"
+            before_bytes=$(stat -c '%s' "$file")
+            before_ppm="$RUNNER_TEMP/before.ppm"
+            after_ppm="$RUNNER_TEMP/after.ppm"
+            optimized="$RUNNER_TEMP/optimized.jpg"
+
+            djpeg -pnm "$file" > "$before_ppm"
+            jpegtran -copy all -optimize -progressive "$file" > "$optimized"
+            test -s "$optimized"
+            djpeg -pnm "$optimized" > "$after_ppm"
+
+            if ! cmp -s "$before_ppm" "$after_ppm"; then
+              echo "::error file=$file::Decoded pixels changed; original retained."
+              exit 1
+            fi
+
+            after_bytes=$(stat -c '%s' "$optimized")
+            if (( after_bytes < before_bytes )); then
+              cp "$optimized" "$file"
+              echo "$file: $before_bytes -> $after_bytes bytes (saved $((before_bytes-after_bytes)))"
+            else
+              echo "$file: no size reduction; original retained ($before_bytes bytes)"
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${files[@]}"
+          if git diff --cached --quiet; then
+            echo "No files were smaller after lossless optimization."
+            exit 0
+          fi
+          git commit -m "Optimize parish photos without quality loss"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
