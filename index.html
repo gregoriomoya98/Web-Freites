@@ -394,7 +394,11 @@
     #parroquiasPreviewGrid .parroquia-skeleton__barra--titulo { width:72%; height:17px; margin-top:4px; }
     #parroquiasPreviewGrid .parroquia-skeleton__barra--texto { width:100%; }
     #parroquiasPreviewGrid .parroquia-skeleton__barra--texto-corto { width:76%; }
-    @media (max-width:768px) {
+    @media (max-width:1099px) and (min-width:768px) {
+      #noticiasPortalGrid { --v:3; }
+    }
+
+    @media (max-width:767px) {
       #noticiasPortalGrid { --v:2; min-height:312px; }
       #parroquiasPreviewGrid .parroquia-card { min-height:218px; }
       #parroquiasPreviewGrid .parroquia-card__esqueleto { inset:12px; gap:10px; }
