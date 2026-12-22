@@ -313,6 +313,105 @@
       }
     }
 
+
+    /* Portada: espacios reservados para noticias y parroquias mientras se preparan */
+    #noticiasPortalGrid {
+      --v: 4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 324px;
+      margin: 0.5rem 0 0;
+      overflow: hidden;
+      transition: max-height 0.6s ease, min-height 0.6s ease, opacity 0.4s ease, margin 0.6s ease;
+    }
+    #noticiasPortalGrid .noticias-tira__ventana { flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 6px 2px; }
+    #noticiasPortalGrid .noticias-tira__pista { display: flex; align-items: stretch; gap: 16px; transition: transform 0.6s cubic-bezier(.22,.61,.36,1); will-change: transform; }
+    #noticiasPortalGrid .noticias-tira__item {
+      box-sizing: border-box;
+      flex: 0 0 calc((100% - (var(--v, 4) - 1) * 16px) / var(--v, 4));
+      min-width: 0;
+      height: 312px;
+      opacity: 1;
+      transition: flex-basis 0.6s cubic-bezier(.22,.61,.36,1), opacity 0.4s ease, transform 0.4s ease;
+    }
+    #noticiasPortalGrid .noticia-skeleton {
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid #e5eaf1; border-radius: 14px; background: #ffffff;
+      box-shadow: 0 6px 18px rgba(15,35,65,.06);
+    }
+    #noticiasPortalGrid .noticia-skeleton__foto {
+      flex: 0 0 170px; height: 170px;
+      background: linear-gradient(105deg, #e8edf5 25%, #f7f9fc 50%, #e8edf5 75%);
+      background-size: 200% 100%; animation: portadaSkeleton 1.35s ease-in-out infinite;
+    }
+    #noticiasPortalGrid .noticia-skeleton__cuerpo { display:flex; flex:1; flex-direction:column; gap:12px; padding:15px; }
+    #noticiasPortalGrid .noticia-skeleton__barra {
+      display:block; height:10px; border-radius:999px;
+      background:linear-gradient(105deg,#e8edf5 25%,#f7f9fc 50%,#e8edf5 75%);
+      background-size:200% 100%; animation:portadaSkeleton 1.35s ease-in-out infinite;
+    }
+    #noticiasPortalGrid .noticia-skeleton__barra--etiqueta { width:34%; height:8px; }
+    #noticiasPortalGrid .noticia-skeleton__barra--titulo { width:86%; height:14px; margin-top:2px; }
+    #noticiasPortalGrid .noticia-skeleton__barra--resumen { width:96%; }
+    #noticiasPortalGrid .noticia-skeleton__barra--corta { width:62%; }
+    #noticiasPortalGrid .noticias-tira__item.is-apareciendo { opacity:0; transform:translateY(8px); }
+    #noticiasPortalGrid .noticias-tira__item.is-lista { opacity:1; transform:translateY(0); }
+    #noticiasPortalGrid .noticias-tira__item.is-retirando {
+      flex-basis:0 !important; width:0; min-width:0; margin:0; padding:0; border-width:0;
+      opacity:0; transform:scale(.96); overflow:hidden;
+    }
+    #noticiasPortalGrid .noticias-tira__btn[hidden] { display:none !important; }
+    #noticiasPortalGrid.noticias-tira--retirando {
+      min-height:0; margin-top:0; margin-bottom:0; padding:0; opacity:0; overflow:hidden;
+    }
+    #noticiasPortalGrid.noticias-empty-state {
+      display:block; min-height:0; max-height:none;
+      animation:noticiasMensajeEntrada 0.45s ease both;
+    }
+    @keyframes portadaSkeleton { from { background-position:200% 0; } to { background-position:-200% 0; } }
+    @keyframes noticiasMensajeEntrada {
+      from { opacity:0; transform:translateY(6px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    #parroquiasPreviewGrid { grid-auto-rows:1fr; }
+    #parroquiasPreviewGrid .parroquia-card { min-height:248px; }
+    #parroquiasPreviewGrid .parroquia-card > *:not(.parroquia-card__esqueleto) { transition:opacity 0.4s ease, color 0.4s ease; }
+    #parroquiasPreviewGrid .parroquia-card.is-foto-cargando > *:not(.parroquia-card__esqueleto) { opacity:0; pointer-events:none; }
+    #parroquiasPreviewGrid .parroquia-card__esqueleto {
+      position:absolute; inset:1.5rem; z-index:4; display:flex; flex-direction:column;
+      justify-content:flex-start; gap:13px; padding-top:2px; opacity:0; visibility:hidden;
+      pointer-events:none; transition:opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #parroquiasPreviewGrid .parroquia-card.is-foto-cargando .parroquia-card__esqueleto { opacity:1; visibility:visible; }
+    #parroquiasPreviewGrid .parroquia-skeleton__barra {
+      display:block; height:11px; border-radius:999px;
+      background:linear-gradient(105deg,#e8edf5 25%,#f7f9fc 50%,#e8edf5 75%);
+      background-size:200% 100%; animation:portadaSkeleton 1.35s ease-in-out infinite;
+    }
+    #parroquiasPreviewGrid .parroquia-skeleton__barra--etiqueta { width:44%; height:20px; border-radius:8px; }
+    #parroquiasPreviewGrid .parroquia-skeleton__barra--titulo { width:72%; height:17px; margin-top:4px; }
+    #parroquiasPreviewGrid .parroquia-skeleton__barra--texto { width:100%; }
+    #parroquiasPreviewGrid .parroquia-skeleton__barra--texto-corto { width:76%; }
+    @media (max-width:1099px) and (min-width:768px) {
+      #noticiasPortalGrid { --v:3; }
+    }
+
+    @media (max-width:767px) {
+      #noticiasPortalGrid { --v:2; min-height:312px; }
+      #parroquiasPreviewGrid .parroquia-card { min-height:218px; }
+      #parroquiasPreviewGrid .parroquia-card__esqueleto { inset:12px; gap:10px; }
+    }
+    @media (max-width:479px) { #noticiasPortalGrid { --v:1; } }
+    @media (prefers-reduced-motion:reduce) {
+      #noticiasPortalGrid, #noticiasPortalGrid .noticias-tira__item,
+      #parroquiasPreviewGrid .parroquia-card__esqueleto,
+      #parroquiasPreviewGrid .parroquia-card > *:not(.parroquia-card__esqueleto) { transition:none; }
+      #noticiasPortalGrid .noticia-skeleton__foto, #noticiasPortalGrid .noticia-skeleton__barra,
+      #parroquiasPreviewGrid .parroquia-skeleton__barra { animation:none; }
+    }
+
     /* Accesos directos: cuatro tarjetas en una fila */
     .quick-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -540,7 +639,54 @@
           <h2 class="section__title" id="noticiasPortalTitulo">Noticias</h2>
           <p class="section__subtitle">Información reciente de la gestión y las actividades del municipio.</p>
         </div>
-        <div id="noticiasPortalGrid" class="cms-grid" aria-live="polite"><p class="cms-empty">Cargando noticias…</p></div>
+        <div id="noticiasPortalGrid" class="noticias-tira" aria-live="polite" aria-busy="true">
+          <button type="button" class="noticias-tira__btn" aria-label="Ver noticias anteriores" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="noticias-tira__ventana">
+            <div class="noticias-tira__pista">
+          <article class="noticia-card noticias-tira__item noticia-skeleton" aria-hidden="true">
+            <div class="noticia-skeleton__foto"></div>
+            <div class="noticia-skeleton__cuerpo">
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--etiqueta"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--titulo"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--resumen"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--corta"></span>
+            </div>
+          </article>
+          <article class="noticia-card noticias-tira__item noticia-skeleton" aria-hidden="true">
+            <div class="noticia-skeleton__foto"></div>
+            <div class="noticia-skeleton__cuerpo">
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--etiqueta"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--titulo"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--resumen"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--corta"></span>
+            </div>
+          </article>
+          <article class="noticia-card noticias-tira__item noticia-skeleton" aria-hidden="true">
+            <div class="noticia-skeleton__foto"></div>
+            <div class="noticia-skeleton__cuerpo">
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--etiqueta"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--titulo"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--resumen"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--corta"></span>
+            </div>
+          </article>
+          <article class="noticia-card noticias-tira__item noticia-skeleton" aria-hidden="true">
+            <div class="noticia-skeleton__foto"></div>
+            <div class="noticia-skeleton__cuerpo">
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--etiqueta"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--titulo"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--resumen"></span>
+              <span class="noticia-skeleton__barra noticia-skeleton__barra--corta"></span>
+            </div>
+          </article>
+            </div>
+          </div>
+          <button type="button" class="noticias-tira__btn" aria-label="Ver más noticias" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+          </button>
+        </div>
         <div style="margin-top:.5rem;text-align:center">
           <a href="./noticias.html" class="btn btn--primary">Ver todas las noticias →</a>
         </div>
@@ -565,7 +711,42 @@
         </div>
 
         <div class="parroquias-grid" id="parroquiasPreviewGrid">
-          <!-- Renderizado dinámico desde js/data.js -->
+          <article class="parroquia-card is-foto-cargando parroquia-card--placeholder" aria-hidden="true">
+            <div class="parroquia-card__esqueleto">
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--etiqueta"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--titulo"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto-corto"></span>
+            </div>
+          </article>
+          <article class="parroquia-card is-foto-cargando parroquia-card--placeholder" aria-hidden="true">
+            <div class="parroquia-card__esqueleto">
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--etiqueta"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--titulo"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto-corto"></span>
+            </div>
+          </article>
+          <article class="parroquia-card is-foto-cargando parroquia-card--placeholder" aria-hidden="true">
+            <div class="parroquia-card__esqueleto">
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--etiqueta"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--titulo"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto-corto"></span>
+            </div>
+          </article>
+          <article class="parroquia-card is-foto-cargando parroquia-card--placeholder" aria-hidden="true">
+            <div class="parroquia-card__esqueleto">
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--etiqueta"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--titulo"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto"></span>
+              <span class="parroquia-skeleton__barra parroquia-skeleton__barra--texto-corto"></span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -690,9 +871,9 @@
   </footer>
 
   <script src="./js/data.js?v=12"></script>
-  <script src="./js/app.js?v=12"></script>
+  <script src="./js/app.js?v=13"></script>
   <script src="./js/movil.js?v=12" defer></script>
-  <script src="./js/portal-content.js?v=12" defer></script>
+  <script src="./js/portal-content.js?v=13" defer></script>
 
   <script src="./js/inicio.js?v=12" defer></script>
   <script src="./js/instagram.js?v=13" defer></script>
