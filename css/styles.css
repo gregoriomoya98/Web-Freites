@@ -127,6 +127,20 @@ a {
     transition: none;
     transform: none;
   }
+
+  .nav__link,
+  .nav__link::before,
+  .nav > .btn--primary,
+  .nav > .btn--primary::before {
+    transition: none;
+  }
+
+  .nav__link:hover,
+  .nav__link:focus-visible,
+  .nav > .btn--primary:hover,
+  .nav > .btn--primary:focus-visible {
+    transform: none;
+  }
 }
 
 /* Skip link */
@@ -255,23 +269,75 @@ a {
 
 .nav__link {
   position: relative;
+  isolation: isolate;
   padding: 0.55rem 0.85rem;
   border-radius: 10px 4px 10px 4px;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-text-muted);
-  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+  transition: color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav__link:hover {
-  background-color: var(--color-primary-light);
+/* El fondo se despliega desde la izquierda sin tapar el texto del enlace. */
+.nav__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, var(--color-primary-light) 0%, #dce7ff 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
   color: var(--color-primary);
-  transform: translateY(-1px);
+  transform: translate(2px, -1px);
+}
+
+.nav__link:hover::before,
+.nav__link:focus-visible::before {
+  transform: scaleX(1);
 }
 
 .nav__link.is-active {
   background-color: var(--color-primary-light);
   color: var(--color-primary);
+}
+
+/* Atención Ciudadana conserva su aspecto de botón, con el mismo barrido. */
+.nav > .btn--primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.nav > .btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--color-primary-dark);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav > .btn--primary:hover,
+.nav > .btn--primary:focus-visible {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+  transform: translate(2px, -1px);
+}
+
+.nav > .btn--primary:hover::before,
+.nav > .btn--primary:focus-visible::before {
+  transform: scaleX(1);
 }
 
 .nav__link.is-active::after {
