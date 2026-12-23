@@ -134,13 +134,6 @@ a {
   .nav > .btn--primary::before {
     transition: none;
   }
-
-  .nav__link:hover,
-  .nav__link:focus-visible,
-  .nav > .btn--primary:hover,
-  .nav > .btn--primary:focus-visible {
-    transform: none;
-  }
 }
 
 /* Skip link */
@@ -275,31 +268,31 @@ a {
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-text-muted);
-  transition: color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.24s ease;
 }
 
-/* El fondo se despliega desde la izquierda sin tapar el texto del enlace. */
+/* Contorno luminoso discreto: aparece alrededor del enlace, sin barridos ni rellenos. */
 .nav__link::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -2px;
   z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(105deg, var(--color-primary-light) 0%, #dce7ff 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(0, 32, 123, 0.28);
+  border-radius: 12px 6px 12px 6px;
+  box-shadow: 0 0 0 1px rgba(0, 32, 123, 0.06), 0 0 10px rgba(0, 32, 123, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
 }
 
 .nav__link:hover,
 .nav__link:focus-visible {
   color: var(--color-primary);
-  transform: translate(2px, -1px);
 }
 
 .nav__link:hover::before,
 .nav__link:focus-visible::before {
-  transform: scaleX(1);
+  opacity: 1;
 }
 
 .nav__link.is-active {
@@ -307,37 +300,37 @@ a {
   color: var(--color-primary);
 }
 
-/* Atención Ciudadana conserva su aspecto de botón, con el mismo barrido. */
+/* Atención Ciudadana mantiene el botón azul y recibe un halo claro en el contorno. */
 .nav > .btn--primary {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
 .nav > .btn--primary::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -3px;
   z-index: -1;
-  border-radius: inherit;
-  background-color: var(--color-primary-dark);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid rgba(0, 32, 123, 0.2);
+  border-radius: 14px 6px 14px 6px;
+  box-shadow: 0 0 0 1px rgba(0, 32, 123, 0.08), 0 0 13px rgba(0, 32, 123, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
 }
 
 .nav > .btn--primary:hover,
 .nav > .btn--primary:focus-visible {
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-dark);
   color: #ffffff;
-  box-shadow: var(--shadow-sm);
-  transform: translate(2px, -1px);
+  border-color: rgba(0, 32, 123, 0.24);
+  box-shadow: 0 0 0 1px rgba(0, 32, 123, 0.12), 0 0 12px rgba(0, 32, 123, 0.2), var(--shadow-sm);
 }
 
 .nav > .btn--primary:hover::before,
 .nav > .btn--primary:focus-visible::before {
-  transform: scaleX(1);
+  opacity: 1;
 }
 
 .nav__link.is-active::after {
