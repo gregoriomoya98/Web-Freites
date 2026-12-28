@@ -471,7 +471,7 @@
     if (!host) return;
 
     host.setAttribute('aria-busy', 'true');
-    cacheGet('noticias:inicio', TTL_LISTADO, function () {
+    cacheGet('noticias:inicio:v2', TTL_LISTADO, function () {
       return get('portal_noticias', SELECT_NOTICIA + '&estado=eq.publicada&order=fecha_publicacion.desc&limit=' + NOTICIAS_INICIO);
     }).then(function (rows) {
       if (!rows.length) {
