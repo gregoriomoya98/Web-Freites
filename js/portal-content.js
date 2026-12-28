@@ -80,8 +80,7 @@
     return v ? new Date(v).toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   }
 
-  /* Foto completa, sin cortes: la imagen principal se ajusta al marco y el espacio sobrante
-     se rellena con la misma foto difuminada */
+  /* Fotografías normalizadas a un marco común para mantener tarjetas uniformes */
   function fotoNoticia(path, clase) {
     var marco = document.createElement('div');
     marco.className = 'noticia-foto is-cargando ' + (clase || '');
@@ -96,18 +95,11 @@
       marco.classList.remove('is-cargando');
     });
 
-    /* El marco toma la proporción de la foto (con límites) para que el corte sea mínimo */
+    /* Todas las noticias usan el mismo marco 16:9. La imagen se recorta
+       de forma uniforme con object-fit:cover, sin cambiar el tamaño de la tarjeta. */
     principal.addEventListener('load', function () {
       marco.classList.remove('is-cargando');
       marco.classList.add('is-cargado');
-      var r = principal.naturalWidth / principal.naturalHeight;
-      if (!r || !isFinite(r)) return;
-      if (r < 1) {
-        /* Vertical: la tarjeta pasa a imagen a la izquierda y texto a la derecha */
-        if (marco.parentElement) marco.parentElement.classList.add('noticia-card--vertical');
-        return;
-      }
-      marco.style.aspectRatio = Math.min(Math.max(r, 0.9), 1.6) + ' / 1';
     });
 
     marco.appendChild(principal);
@@ -123,12 +115,12 @@
       '.cms-grid > .cms-empty, #noticiasPortalGrid > .cms-empty{grid-column:1 / -1 !important;width:100%;text-align:center}' +
 
       /* Tarjeta de noticia (listado de Noticias) */
-      '.cms-grid--cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}' +
-      '.noticia-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e5eaf1;border-radius:14px;overflow:hidden;color:#17233b;text-decoration:none;box-shadow:0 6px 18px rgba(15,35,65,.06);transition:transform .25s ease,box-shadow .25s ease}' +
+      '.cms-grid--cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:18px}' +
+      '.noticia-card{display:flex;flex-direction:column;height:100%;min-width:0;background:#fff;border:1px solid #e5eaf1;border-radius:14px;overflow:hidden;color:#17233b;text-decoration:none;box-shadow:0 6px 18px rgba(15,35,65,.06);transition:transform .25s ease,box-shadow .25s ease}' +
       '.noticia-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,35,65,.12)}' +
       '.noticia-card:focus-visible{outline:3px solid #f5c400;outline-offset:3px}' +
-      '.noticia-foto{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;background:#dfe7f3}' +
-      '.noticia-foto__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
+      '.noticia-foto{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9 !important;flex:0 0 auto;background:#dfe7f3}' +
+      '.noticia-foto__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover !important;object-position:center;display:block}' +
       '.noticia-card--vertical{flex-direction:row}' +
       '.noticia-card--vertical .noticia-foto{width:42%;flex-shrink:0;aspect-ratio:auto;min-height:100%}' +
       '.noticia-card--vertical .noticia-card__body{padding:12px 14px;justify-content:center}' +
@@ -136,8 +128,8 @@
       '.noticia-card__body{display:flex;flex-direction:column;gap:4px;padding:11px 12px;flex:1}' +
       '.noticia-card__meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.7rem;color:#64748b}' +
       '.noticia-card__tag{display:inline-block;padding:.15rem .5rem;border-radius:999px;background:#e8f5e9;color:#166534;font-weight:700;font-size:.68rem}' +
-      '.noticia-card__titulo{margin:0;font-size:.92rem;line-height:1.3;color:#123477}' +
-      '.noticia-card__resumen{margin:0;font-size:.8rem;line-height:1.45;color:#475569;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.noticia-card__titulo{margin:0;font-size:.92rem;line-height:1.3;color:#123477;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.noticia-card__resumen{margin:0;font-size:.8rem;line-height:1.45;color:#475569;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}' +
       '.noticia-card__pie{margin-top:auto;padding-top:6px;font-size:.8rem;font-weight:700;color:#123477}' +
 
       /* Paginación */
