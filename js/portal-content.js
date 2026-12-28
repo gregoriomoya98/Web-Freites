@@ -351,8 +351,11 @@
     }
 
     function dibujar() {
-      var visibles = Math.min(visiblesActuales(), total);
-      host.style.setProperty('--v', String(Math.max(1, visibles)));
+      var capacidad = visiblesActuales();
+      var visibles = Math.min(capacidad, total);
+      /* Mantener el ancho de tarjeta del carrusel aunque solo exista una noticia.
+         No convertir una única tarjeta en una franja panorámica. */
+      host.style.setProperty('--v', String(Math.max(1, capacidad)));
       var maximo = Math.max(0, total - visibles);
       if (inicio > maximo) inicio = maximo;
 
