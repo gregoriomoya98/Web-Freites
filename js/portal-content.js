@@ -7,9 +7,9 @@
 
   var CATS_NOTICIAS = { 1: 'Gestión municipal', 2: 'Desarrollo social', 3: 'Servicios públicos', 4: 'Cultura y deporte', 5: 'Producción', 6: 'Institucional' };
 
-  /* Inicio: 3 noticias. Noticias: 5 por fila, 3 filas (15) por página */
+  /* Inicio: hasta 10 noticias, 5 visibles en escritorio. Noticias: 5 por fila, 3 filas (15) por página */
   var NOTICIAS_INICIO = 10;
-  var VISIBLES_INICIO = 4;
+  var VISIBLES_INICIO = 5;
   var COLUMNAS = 5;
   var FILAS = 3;
   var POR_PAGINA = COLUMNAS * FILAS;
@@ -288,7 +288,7 @@
     return a;
   }
 
-  /* Inicio: franja horizontal de hasta 10 noticias; se ven 5 y los botones desplazan la franja */
+  /* Inicio: carrusel horizontal de hasta 10 noticias; las flechas desplazan una tarjeta por vez */
   /* Inicio: conserva los skeletons iniciales y transforma cada uno en noticia sin alterar el espacio */
   function montarTira(host, noticias) {
     host.className = 'noticias-tira';
