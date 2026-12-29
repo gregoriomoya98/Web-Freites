@@ -160,7 +160,14 @@
       '.noticias-tira__btn:hover:not(:disabled){background:#edf2f8}' +
       '.noticias-tira__btn:disabled{opacity:.35;cursor:default}' +
       '.noticias-tira__btn:focus-visible{outline:3px solid #f5c400;outline-offset:2px}' +
-      /* Estilo alternativo reversible: listado editorial sin tarjetas en Inicio */
+      /* Inicio: conservar el carrusel, pero presentar las noticias sin fondo de tarjeta */
+      '#noticiasPortalGrid .noticias-tira__item{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;color:#17233b}' +
+      '#noticiasPortalGrid .noticias-tira__item .noticia-foto{border-radius:12px;overflow:hidden}' +
+      '#noticiasPortalGrid .noticias-tira__item .noticia-card__body{background:transparent;padding:12px 2px 0;gap:7px}' +
+      '#noticiasPortalGrid .noticias-tira__item .noticia-card__titulo{color:#123477}' +
+      '#noticiasPortalGrid .noticias-tira__item .noticia-card__resumen{color:#475569}' +
+      '#noticiasPortalGrid .noticias-tira__item.is-lista:hover{transform:translateY(-2px);box-shadow:none!important}' +
+      /* Estilo editorial alternativo conservado, pero desactivado */
       '#noticiasPortalGrid.noticias-tira--editorial{display:block;width:100%;margin:0;overflow:visible;min-height:0}' +
       '#noticiasPortalGrid.noticias-tira--editorial .noticias-tira__ventana{overflow:visible;padding:0;max-height:none}' +
       '#noticiasPortalGrid.noticias-tira--editorial .noticias-tira__pista{display:flex;flex-direction:column;gap:0;transform:none !important;transition:none;will-change:auto}' +
@@ -299,7 +306,7 @@
   /* Inicio: carrusel horizontal de hasta 10 noticias; las flechas desplazan una tarjeta por vez */
   /* Inicio: conserva los skeletons iniciales y transforma cada uno en noticia sin alterar el espacio */
   function montarTira(host, noticias) {
-    host.className = 'noticias-tira noticias-tira--editorial';
+    host.className = 'noticias-tira';
     host.setAttribute('aria-busy', 'false');
 
     var pista = host.querySelector('.noticias-tira__pista');
