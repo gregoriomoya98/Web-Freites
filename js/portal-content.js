@@ -9,7 +9,7 @@
 
   /* Inicio: hasta 10 noticias, 5 visibles en escritorio. Noticias: 5 por fila, 3 filas (15) por página */
   var NOTICIAS_INICIO = 10;
-  var VISIBLES_INICIO = 4;
+  var VISIBLES_INICIO = 3;
   var COLUMNAS = 5;
   var FILAS = 3;
   var POR_PAGINA = COLUMNAS * FILAS;
