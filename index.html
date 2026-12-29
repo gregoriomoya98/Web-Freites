@@ -333,15 +333,15 @@
       overflow: hidden;
       transition: max-height 0.6s ease, min-height 0.6s ease, opacity 0.4s ease, margin 0.6s ease;
     }
-    #noticiasPortalGrid .noticias-tira__ventana { flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 6px 2px; }
+    #noticiasPortalGrid .noticias-tira__ventana { flex: 1 1 auto; min-width: 0; overflow: hidden; padding: 10px 4px; }
     #noticiasPortalGrid .noticias-tira__pista { display: flex; align-items: stretch; gap: 16px; transition: transform 0.6s cubic-bezier(.22,.61,.36,1); will-change: transform; }
     #noticiasPortalGrid .noticias-tira__item {
       box-sizing: border-box;
       flex: 0 0 calc((100% - (var(--v, 4) - 1) * 16px) / var(--v, 4));
       min-width: 0;
-      height: 312px;
+      height: 352px;
       opacity: 1;
-      transition: flex-basis 0.6s cubic-bezier(.22,.61,.36,1), opacity 0.4s ease, transform 0.4s ease;
+      transition: flex-basis 0.6s cubic-bezier(.22,.61,.36,1), opacity 0.4s ease, transform 0.25s ease, box-shadow 0.25s ease;
     }
     #noticiasPortalGrid .noticia-skeleton {
       position: relative; display: flex; flex-direction: column; overflow: hidden;
@@ -364,7 +364,7 @@
     #noticiasPortalGrid .noticia-skeleton__barra--resumen { width:96%; }
     #noticiasPortalGrid .noticia-skeleton__barra--corta { width:62%; }
     #noticiasPortalGrid .noticias-tira__item.is-apareciendo { opacity:0; transform:translateY(8px); }
-    #noticiasPortalGrid .noticias-tira__item.is-lista { opacity:1; transform:translateY(0); }
+    #noticiasPortalGrid .noticias-tira__item.is-lista { opacity:1; transform:translateY(0); }\n    #noticiasPortalGrid .noticias-tira__item.is-lista:hover { transform:translateY(-2px) scale(1.025); z-index:2; box-shadow:0 12px 26px rgba(15,35,65,.14); }
     #noticiasPortalGrid .noticias-tira__item.is-retirando {
       flex-basis:0 !important; width:0; min-width:0; margin:0; padding:0; border-width:0;
       opacity:0; transform:scale(.96); overflow:hidden;
@@ -406,7 +406,7 @@
     }
 
     @media (max-width:767px) {
-      #noticiasPortalGrid { --v:2; min-height:312px; }
+      #noticiasPortalGrid { --v:2; min-height:352px; }
       #parroquiasPreviewGrid .parroquia-card { min-height:218px; }
       #parroquiasPreviewGrid .parroquia-card__esqueleto { inset:12px; gap:10px; }
     }
@@ -694,7 +694,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
           </button>
         </div>
-        <div style="margin-top:.5rem;text-align:center">
+        <div style="margin-top:1.15rem;text-align:center">
           <a href="./noticias.html" class="btn btn--primary">Ver todas las noticias →</a>
         </div>
       </div>
@@ -880,7 +880,7 @@
   <script src="./js/data.js?v=12"></script>
   <script src="./js/app.js?v=13"></script>
   <script src="./js/movil.js?v=12" defer></script>
-  <script src="./js/portal-content.js?v=18" defer></script>
+  <script src="./js/portal-content.js?v=19" defer></script>
 
   <script src="./js/inicio.js?v=12" defer></script>
   <script src="./js/instagram.js?v=13" defer></script>
