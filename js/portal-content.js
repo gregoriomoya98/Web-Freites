@@ -112,7 +112,7 @@
     s.id = 'portalCmsStyles';
     s.textContent =
       '.cms-empty{padding:24px;text-align:center;color:#64748b}' +
-      '.cms-grid > .cms-empty, #noticiasPortalGrid > .cms-empty{grid-column:1 / -1 !important;width:100%;text-align:center}' +
+      '.cms-grid > .cms-empty, #noticiasPortalGrid > .cms-empty, #tramitesGrid > .cms-empty{grid-column:1 / -1 !important;width:100%;justify-self:stretch;text-align:center}' +
 
       /* Tarjeta de noticia (listado de Noticias) */
       '.cms-grid--cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:18px}' +
