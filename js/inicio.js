@@ -6,6 +6,7 @@
 
       var slides = root.querySelectorAll('.hero-carousel__slide');
       var dots = root.querySelectorAll('.hero-carousel__dot');
+      if (slides.length < 2) return;
       var current = 0;
       var timer = null;
       var INTERVAL = 6000;
@@ -28,7 +29,8 @@
 
       function start() {
         stop();
-        timer = setInterval(function () { show(current + 1); }, INTERVAL);
+        if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = window.setInterval(function () { show(current + 1); }, INTERVAL);
       }
 
       dots.forEach(function (dot, i) {
@@ -38,11 +40,12 @@
         });
       });
 
-      root.addEventListener('mouseenter', stop);
-      root.addEventListener('mouseleave', start);
+      /* No pausar por hover: evita que quede detenido si no se dispara mouseleave. */
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop();
+        else start();
+      });
 
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        start();
-      }
+      start();
     })();
   
