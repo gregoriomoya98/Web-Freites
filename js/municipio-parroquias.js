@@ -84,6 +84,33 @@
           card.setAttribute('aria-pressed', 'false');
         });
 
+        /* Anima la altura del contenedor al cambiar entre cuadrícula y detalle. */
+        function transicionarAltura(accion) {
+          if (reducirMovimiento) { accion(); return; }
+          var alturaInicial = wrap.getBoundingClientRect().height;
+          wrap.style.height = alturaInicial + 'px';
+          wrap.style.overflow = 'hidden';
+          accion();
+          var alturaFinal = wrap.scrollHeight;
+          if (!wrap.animate || Math.abs(alturaFinal - alturaInicial) < 2) {
+            wrap.style.height = '';
+            wrap.style.overflow = '';
+            return;
+          }
+          var animacion = wrap.animate(
+            [{ height: alturaInicial + 'px' }, { height: alturaFinal + 'px' }],
+            { duration: 560, easing: EASING }
+          );
+          animacion.onfinish = function () {
+            wrap.style.height = '';
+            wrap.style.overflow = '';
+          };
+          animacion.oncancel = function () {
+            wrap.style.height = '';
+            wrap.style.overflow = '';
+          };
+        }
+
         /* Anima la tarjeta desde su posición anterior (r1) hasta la nueva (r2) */
         function volar(card, r1, r2) {
           if (reducirMovimiento || !card.animate || !r1 || !r2 || !r2.width || !r2.height) return;
@@ -175,24 +202,26 @@
           timerCambio = setTimeout(function () {
             var r1 = card.getBoundingClientRect();
 
-            tarjetas().forEach(function (c) {
-              if (c !== card) {
-                c.classList.remove('is-saliendo');
-                c.classList.add('is-oculta');
-              }
+            transicionarAltura(function () {
+              tarjetas().forEach(function (c) {
+                if (c !== card) {
+                  c.classList.remove('is-saliendo');
+                  c.classList.add('is-oculta');
+                }
+              });
+              wrap.classList.add('is-focus');
+              card.classList.add('is-activa');
+              card.setAttribute('aria-pressed', 'true');
+
+              var r2 = card.getBoundingClientRect();
+              volar(card, r1, r2);
+
+              renderDetalle(data.parroquias[+card.dataset.index]);
+              det.hidden = false;
+              det.classList.remove('is-saliendo');
+              void det.offsetWidth;
+              det.classList.add('is-visible');
             });
-            wrap.classList.add('is-focus');
-            card.classList.add('is-activa');
-            card.setAttribute('aria-pressed', 'true');
-
-            var r2 = card.getBoundingClientRect();
-            volar(card, r1, r2);
-
-            renderDetalle(data.parroquias[+card.dataset.index]);
-            det.hidden = false;
-            det.classList.remove('is-saliendo');
-            void det.offsetWidth;
-            det.classList.add('is-visible');
           }, DURACION_SALIDA);
         }
 
@@ -237,24 +266,26 @@
           det.classList.add('is-saliendo');
 
           timerCambio = setTimeout(function () {
-            det.hidden = true;
-            det.classList.remove('is-saliendo');
-            det.innerHTML = '';
+            transicionarAltura(function () {
+              det.hidden = true;
+              det.classList.remove('is-saliendo');
+              det.innerHTML = '';
 
-            var r1 = card.getBoundingClientRect();
-            wrap.classList.remove('is-focus');
-            tarjetas().forEach(function (c) {
-              c.classList.remove('is-saliendo', 'is-oculta', 'is-activa');
-              c.setAttribute('aria-pressed', 'false');
-              if (c !== card) c.classList.add('is-entrando');
+              var r1 = card.getBoundingClientRect();
+              wrap.classList.remove('is-focus');
+              tarjetas().forEach(function (c) {
+                c.classList.remove('is-saliendo', 'is-oculta', 'is-activa');
+                c.setAttribute('aria-pressed', 'false');
+                if (c !== card) c.classList.add('is-entrando');
+              });
+              volar(card, r1, card.getBoundingClientRect());
+
+              timerEntrada = setTimeout(function () {
+                tarjetas().forEach(function (c) { c.classList.remove('is-entrando'); });
+              }, 560);
+
+              card.focus({ preventScroll: true });
             });
-            volar(card, r1, card.getBoundingClientRect());
-
-            timerEntrada = setTimeout(function () {
-              tarjetas().forEach(function (c) { c.classList.remove('is-entrando'); });
-            }, 560);
-
-            card.focus({ preventScroll: true });
           }, DURACION_SALIDA);
         }
 
