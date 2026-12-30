@@ -87,16 +87,25 @@
         /* Anima la altura del contenedor al cambiar entre cuadrícula y detalle. */
         function transicionarAltura(accion) {
           if (reducirMovimiento) { accion(); return; }
+
           var alturaInicial = wrap.getBoundingClientRect().height;
           wrap.style.height = alturaInicial + 'px';
           wrap.style.overflow = 'hidden';
           accion();
-          var alturaFinal = wrap.scrollHeight;
+
+          /* Medir la altura natural sin la restricción temporal. scrollHeight no sirve
+             aquí al reducir: con una altura fija puede devolver como mínimo la altura
+             del propio contenedor y ocultar que el contenido ahora es más pequeño. */
+          wrap.style.height = 'auto';
+          var alturaFinal = wrap.getBoundingClientRect().height;
+          wrap.style.height = alturaInicial + 'px';
+
           if (!wrap.animate || Math.abs(alturaFinal - alturaInicial) < 2) {
             wrap.style.height = '';
             wrap.style.overflow = '';
             return;
           }
+
           var animacion = wrap.animate(
             [{ height: alturaInicial + 'px' }, { height: alturaFinal + 'px' }],
             { duration: 560, easing: EASING }
